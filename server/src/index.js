@@ -6,6 +6,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI;
 
+app.disable('x-powered-by');
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
@@ -13,16 +14,44 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', db: dbConnected ? 'connected' : 'disconnected' });
 });
 
+// 404: runs only if no route above matched
+app.use((req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+// Error handler: Express recognizes it by its 4 parameters
+app.use((err, req, res, next) => {
+  const status = err.status || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({
+    error: status >= 500 ? 'Internal server error' : err.message,
+  });
+});
+
+let server;
+
 async function start() {
   if (!MONGO_URI) {
     console.error('MONGO_URI is not set');
     process.exit(1);
   }
   await connectDB(MONGO_URI);
-  app.listen(PORT, () => {
+  server = app.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}`);
   });
 }
+
+function shutdown(signal) {
+  console.log(`${signal} received, shutting down`);
+  if (!server) process.exit(0);
+  server.close(async () => {
+    await mongoose.connection.close();
+    process.exit(0);
+  });
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
 
 start().catch((err) => {
   console.error('Failed to start:', err.message);
