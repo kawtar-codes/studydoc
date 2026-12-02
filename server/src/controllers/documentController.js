@@ -100,8 +100,21 @@ export async function uploadDocument(req, res) {
   res.status(201).json(doc);
 }
 
+// Order: RAG index, then PDF file, then MongoDB record.
+// The RAG step is best effort: the student can always delete a document,
+// even when the AI service is down (an orphan index only wastes space).
 export async function deleteDocument(req, res) {
   const doc = await findOr404(req.params.id);
+
+  try {
+    await deleteIndex(doc._id);
+  } catch (err) {
+    const alreadyGone = err instanceof RagError && err.code === 'INDEX_NOT_FOUND';
+    if (!alreadyGone) {
+      console.error(`Could not delete RAG index of ${doc._id}: ${err.message}`);
+    }
+  }
+
   if (doc.storedName) await removeFile(doc.storedName);
   await doc.deleteOne();
   res.status(204).end();
