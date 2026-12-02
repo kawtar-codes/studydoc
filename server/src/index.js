@@ -1,6 +1,7 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import { connectDB } from './config/db.js';
+import documentRoutes from './routes/documentRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -14,6 +15,8 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', db: dbConnected ? 'connected' : 'disconnected' });
 });
 
+app.use('/api/documents', documentRoutes);
+
 // 404: runs only if no route above matched
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
@@ -21,7 +24,7 @@ app.use((req, res) => {
 
 // Error handler: Express recognizes it by its 4 parameters
 app.use((err, req, res, next) => {
-  const status = err.status || 500;
+  const status = err.status || (err.name === 'ValidationError' ? 400 : 500);
   if (status >= 500) console.error(err);
   res.status(status).json({
     error: status >= 500 ? 'Internal server error' : err.message,
