@@ -21,6 +21,11 @@ services:
       timeout: 5s
       retries: 10
 
+  mock-rag:
+    build: ./mock-rag
+    ports:
+      - "8000:8000"
+
 volumes:
   mongo_data:
   uploads_data:
