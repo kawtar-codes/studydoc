@@ -5,6 +5,8 @@ services:
       - "5000:5000"
     env_file:
       - ./server/.env
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       mongo:
         condition: service_healthy
@@ -21,3 +23,4 @@ services:
 
 volumes:
   mongo_data:
+  uploads_data:
