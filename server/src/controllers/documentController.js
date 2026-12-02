@@ -3,6 +3,7 @@ import path from 'node:path';
 import mongoose from 'mongoose';
 import Document from '../models/Document.js';
 import { UPLOADS_DIR } from '../middleware/upload.js';
+import { indexDocument, deleteIndex, RagError } from '../services/ragClient.js';
 
 function httpError(status, message) {
   const err = new Error(message);
@@ -32,6 +33,39 @@ async function isPdf(filePath) {
 const removeFile = (storedName) =>
   fs.rm(path.join(UPLOADS_DIR, storedName), { force: true });
 
+// RAG errors after which no index can exist on the RAG side
+const NO_INDEX_LEFT = ['INVALID_FILE', 'EMPTY_PDF', 'ALREADY_INDEXED'];
+
+// Sends the PDF to the RAG service and saves the final status (ready or error).
+// Express waits for the answer (synchronous indexing, 120 s timeout in ragClient).
+async function indexOrFail(doc, filePath) {
+  try {
+    const result = await indexDocument({
+      documentId: doc._id,
+      filePath,
+      originalName: doc.originalName,
+    });
+    doc.status = 'ready';
+    doc.nbPages = result.nbPages;
+    doc.nbChunks = result.nbChunks;
+    doc.errorMessage = undefined;
+  } catch (err) {
+    doc.status = 'error';
+    if (err instanceof RagError) {
+      doc.errorMessage = err.message;
+      if (!NO_INDEX_LEFT.includes(err.code)) {
+        // The RAG service may have kept a partial or late index: best-effort cleanup,
+        // not awaited (a frozen service would delay the response), failures ignored
+        deleteIndex(doc._id).catch(() => {});
+      }
+    } else {
+      console.error('Unexpected error while indexing:', err);
+      doc.errorMessage = "Erreur interne pendant l'indexation";
+    }
+  }
+  await doc.save();
+}
+
 export async function listDocuments(req, res) {
   const docs = await Document.find().sort({ createdAt: -1 });
   res.json(docs);
@@ -57,9 +91,12 @@ export async function uploadDocument(req, res) {
       size,
     });
   } catch (err) {
-    await removeFile(filename); // no orphan file if anything failed
+    await removeFile(filename); // no orphan file if validation or saving failed
     throw err;
   }
+
+  // status is "indexing" in MongoDB while we wait; becomes "ready" or "error"
+  await indexOrFail(doc, filePath);
   res.status(201).json(doc);
 }
 
