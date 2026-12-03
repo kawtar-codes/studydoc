@@ -5,6 +5,8 @@ services:
       - "5000:5000"
     env_file:
       - ./server/.env
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       mongo:
         condition: service_healthy
@@ -19,5 +21,11 @@ services:
       timeout: 5s
       retries: 10
 
+  mock-rag:
+    build: ./mock-rag
+    ports:
+      - "8000:8000"
+
 volumes:
   mongo_data:
+  uploads_data:
