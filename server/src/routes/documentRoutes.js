@@ -5,6 +5,7 @@ import {
   uploadDocument,
   deleteDocument,
 } from '../controllers/documentController.js';
+import { askInDocument } from '../controllers/messageController.js';
 import { uploadPdf } from '../middleware/upload.js';
 
 const router = Router();
@@ -13,5 +14,8 @@ router.get('/', listDocuments);
 router.post('/', uploadPdf, uploadDocument);
 router.get('/:id', getDocument);
 router.delete('/:id', deleteDocument);
+
+// Chat: a message belongs to a document
+router.post('/:id/messages', askInDocument);
 
 export default router;
