@@ -2,19 +2,17 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import mongoose from 'mongoose';
 import Document from '../models/Document.js';
+import Message from '../models/Message.js';
 import { UPLOADS_DIR } from '../middleware/upload.js';
 import { indexDocument, deleteIndex, RagError } from '../services/ragClient.js';
-
-function httpError(status, message) {
-  const err = new Error(message);
-  err.status = status;
-  return err;
-}
+import { httpError } from '../utils/httpError.js';
 
 async function findOr404(id) {
-  if (!mongoose.isValidObjectId(id)) throw httpError(400, 'Invalid document id');
+  if (!mongoose.isValidObjectId(id)) {
+    throw httpError(400, 'Identifiant de document invalide.', 'INVALID_ID');
+  }
   const doc = await Document.findById(id);
-  if (!doc) throw httpError(404, 'Document not found');
+  if (!doc) throw httpError(404, 'Document introuvable.', 'DOCUMENT_NOT_FOUND');
   return doc;
 }
 
@@ -78,13 +76,23 @@ export async function getDocument(req, res) {
 // Runs after the uploadPdf middleware: the file is already saved on disk
 export async function uploadDocument(req, res) {
   if (!req.file) {
-    throw httpError(400, 'No file received (the field name must be "file")');
+    throw httpError(
+      400,
+      'Aucun fichier reçu (le champ doit s’appeler "file").',
+      'NO_FILE'
+    );
   }
   const { filename, originalname, size, path: filePath } = req.file;
 
   let doc;
   try {
-    if (!(await isPdf(filePath))) throw httpError(400, 'File is not a valid PDF');
+    if (!(await isPdf(filePath))) {
+      throw httpError(
+        400,
+        "Le fichier n'est pas un PDF valide.",
+        'INVALID_FILE_CONTENT'
+      );
+    }
     doc = await Document.create({
       originalName: originalname,
       storedName: filename,
@@ -100,9 +108,11 @@ export async function uploadDocument(req, res) {
   res.status(201).json(doc);
 }
 
-// Order: RAG index, then PDF file, then MongoDB record.
+// Order: RAG index, PDF file, the document's messages, then the MongoDB record.
 // The RAG step is best effort: the student can always delete a document,
 // even when the AI service is down (an orphan index only wastes space).
+// Messages go before the record: the record is what makes them reachable,
+// so a failure here leaves a document the student can simply delete again.
 export async function deleteDocument(req, res) {
   const doc = await findOr404(req.params.id);
 
@@ -116,6 +126,7 @@ export async function deleteDocument(req, res) {
   }
 
   if (doc.storedName) await removeFile(doc.storedName);
+  await Message.deleteMany({ documentId: doc._id });
   await doc.deleteOne();
   res.status(204).end();
 }

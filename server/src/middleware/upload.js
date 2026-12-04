@@ -2,6 +2,7 @@ import multer from 'multer';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { httpError } from '../utils/httpError.js';
 
 export const UPLOADS_DIR = path.resolve(process.env.UPLOADS_DIR || 'uploads');
 export const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB, same as the RAG service
@@ -16,9 +17,9 @@ const storage = multer.diskStorage({
 
 const fileFilter = (req, file, cb) => {
   if (file.mimetype !== 'application/pdf') {
-    const err = new Error('Only PDF files are allowed');
-    err.status = 400;
-    return cb(err);
+    return cb(
+      httpError(400, 'Seuls les fichiers PDF sont acceptés.', 'INVALID_FILE_TYPE')
+    );
   }
   cb(null, true);
 };
@@ -37,7 +38,8 @@ function fixFilenameEncoding(name) {
   return decoded.includes('\uFFFD') ? name : decoded;
 }
 
-// Wrapper: turns Multer errors into errors with an HTTP status
+// Wrapper: translates Multer's own errors into our { status, code } errors,
+// so React only ever sees our codes, never Multer's.
 export function uploadPdf(req, res, next) {
   upload.single('file')(req, res, (err) => {
     if (!err) {
@@ -46,11 +48,11 @@ export function uploadPdf(req, res, next) {
     }
     if (err instanceof multer.MulterError) {
       if (err.code === 'LIMIT_FILE_SIZE') {
-        err.status = 413;
-        err.message = 'File too large (max 20 MB)';
-      } else {
-        err.status = 400;
+        return next(
+          httpError(413, 'Fichier trop volumineux (20 Mo maximum).', 'FILE_TOO_LARGE')
+        );
       }
+      return next(httpError(400, "Requête d'upload invalide.", 'INVALID_UPLOAD'));
     }
     next(err);
   });

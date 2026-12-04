@@ -20,16 +20,21 @@ app.use('/api/documents', documentRoutes);
 
 // 404: runs only if no route above matched
 app.use((req, res) => {
-  res.status(404).json({ error: 'Not found' });
+  res.status(404).json({ error: 'Not found', code: 'NOT_FOUND' });
 });
 
 // Error handler: Express recognizes it by its 4 parameters
 app.use((err, req, res, next) => {
   const status = err.status || (err.name === 'ValidationError' ? 400 : 500);
   if (status >= 500) console.error(err);
-  res.status(status).json({
-    error: status >= 500 ? 'Internal server error' : err.message,
-  });
+
+  // 4xx messages are safe to show. A 5xx message is hidden unless the code
+  // that created the error marked it with `expose = true`.
+  const expose = status < 500 || err.expose === true;
+
+  const body = { error: expose ? err.message : 'Internal server error' };
+  if (expose && typeof err.code === 'string') body.code = err.code;
+  res.status(status).json(body);
 });
 
 let server;
