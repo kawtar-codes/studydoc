@@ -105,3 +105,22 @@ export async function askInDocument(req, res) {
 
   res.status(201).json(message);
 }
+
+// GET /api/documents/:id/messages
+// Returns the whole conversation, oldest first. Works for any document
+// status: reading stored messages does not need the RAG service.
+export async function listMessages(req, res) {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    throw httpError(400, 'Identifiant de document invalide.', 'INVALID_ID');
+  }
+  const exists = await Document.exists({ _id: id });
+  if (!exists) {
+    throw httpError(404, 'Document introuvable.', 'DOCUMENT_NOT_FOUND');
+  }
+  const messages = await Message.find({ documentId: id }).sort({
+    createdAt: 1,
+    _id: 1, // tie-breaker if two messages share the same millisecond
+  });
+  res.json(messages);
+}
