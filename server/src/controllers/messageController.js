@@ -1,17 +1,32 @@
 import mongoose from 'mongoose';
 import Document from '../models/Document.js';
 import Message from '../models/Message.js';
-import { askQuestion } from '../services/ragClient.js';
+import { askQuestion, RagError } from '../services/ragClient.js';
 
 const MAX_QUESTION_LENGTH = 1000; // same limit as the RAG service
 
 // Builds an Error carrying an HTTP status and a stable code.
-// The error handler in index.js will turn it into a JSON response.
-function httpError(status, message, code) {
+// `expose = true` lets the error handler show the message of a 5xx error.
+function httpError(status, message, code, expose = false) {
   const err = new Error(message);
   err.status = status;
   err.code = code;
+  err.expose = expose;
   return err;
+}
+
+// The RAG service lost its index while MongoDB still says "ready".
+// Make MongoDB tell the truth, then report it.
+async function failLostIndex(doc) {
+  doc.status = 'error';
+  doc.errorMessage =
+    "L'index de ce document est introuvable. Supprimez le document et importez-le à nouveau.";
+  await doc.save();
+  return httpError(
+    409,
+    "L'index de ce document est introuvable. Supprimez-le et importez-le à nouveau.",
+    'INDEX_NOT_FOUND'
+  );
 }
 
 // POST /api/documents/:id/messages   body: { "question": "..." }
@@ -49,10 +64,35 @@ export async function askInDocument(req, res) {
   }
 
   // 3. Ask the RAG service. The MongoDB _id is the shared identifier.
-  const result = await askQuestion({
-    documentId: doc._id.toString(),
-    question,
-  });
+  let result;
+  try {
+    result = await askQuestion({
+      documentId: doc._id.toString(),
+      question,
+    });
+  } catch (err) {
+    if (!(err instanceof RagError)) throw err;
+    switch (err.code) {
+      case 'LLM_UNAVAILABLE':
+        throw httpError(
+          503,
+          "Le service d'IA est indisponible, réessayez plus tard.",
+          'LLM_UNAVAILABLE',
+          true
+        );
+      case 'ANSWER_FAILED':
+        throw httpError(
+          502,
+          "L'IA n'a pas réussi à répondre. Réessayez.",
+          'ANSWER_FAILED',
+          true
+        );
+      case 'INDEX_NOT_FOUND':
+        throw await failLostIndex(doc);
+      default:
+        throw err; // unknown: stays hidden behind the generic 500
+    }
+  }
 
   // 4. Store the exchange (refusals included) and return it.
   const message = await Message.create({
