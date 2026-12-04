@@ -5,17 +5,14 @@ import Document from '../models/Document.js';
 import Message from '../models/Message.js';
 import { UPLOADS_DIR } from '../middleware/upload.js';
 import { indexDocument, deleteIndex, RagError } from '../services/ragClient.js';
-
-function httpError(status, message) {
-  const err = new Error(message);
-  err.status = status;
-  return err;
-}
+import { httpError } from '../utils/httpError.js';
 
 async function findOr404(id) {
-  if (!mongoose.isValidObjectId(id)) throw httpError(400, 'Invalid document id');
+  if (!mongoose.isValidObjectId(id)) {
+    throw httpError(400, 'Identifiant de document invalide.', 'INVALID_ID');
+  }
   const doc = await Document.findById(id);
-  if (!doc) throw httpError(404, 'Document not found');
+  if (!doc) throw httpError(404, 'Document introuvable.', 'DOCUMENT_NOT_FOUND');
   return doc;
 }
 
@@ -79,13 +76,23 @@ export async function getDocument(req, res) {
 // Runs after the uploadPdf middleware: the file is already saved on disk
 export async function uploadDocument(req, res) {
   if (!req.file) {
-    throw httpError(400, 'No file received (the field name must be "file")');
+    throw httpError(
+      400,
+      'Aucun fichier reçu (le champ doit s’appeler "file").',
+      'NO_FILE'
+    );
   }
   const { filename, originalname, size, path: filePath } = req.file;
 
   let doc;
   try {
-    if (!(await isPdf(filePath))) throw httpError(400, 'File is not a valid PDF');
+    if (!(await isPdf(filePath))) {
+      throw httpError(
+        400,
+        "Le fichier n'est pas un PDF valide.",
+        'INVALID_FILE_CONTENT'
+      );
+    }
     doc = await Document.create({
       originalName: originalname,
       storedName: filename,

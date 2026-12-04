@@ -2,18 +2,9 @@ import mongoose from 'mongoose';
 import Document from '../models/Document.js';
 import Message from '../models/Message.js';
 import { askQuestion, RagError } from '../services/ragClient.js';
+import { httpError } from '../utils/httpError.js';
 
 const MAX_QUESTION_LENGTH = 1000; // same limit as the RAG service
-
-// Builds an Error carrying an HTTP status and a stable code.
-// `expose = true` lets the error handler show the message of a 5xx error.
-function httpError(status, message, code, expose = false) {
-  const err = new Error(message);
-  err.status = status;
-  err.code = code;
-  err.expose = expose;
-  return err;
-}
 
 // The RAG service lost its index while MongoDB still says "ready".
 // Make MongoDB tell the truth, then report it.
