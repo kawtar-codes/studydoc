@@ -1,4 +1,11 @@
 services:
+  client:
+    build: ./client
+    ports:
+      - "8080:80"
+    depends_on:
+      - server
+
   server:
     build: ./server
     ports:
