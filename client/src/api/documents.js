@@ -7,3 +7,11 @@ export function listDocuments() {
 export function getDocument(id) {
   return request(`/documents/${id}`)
 }
+
+// Resolves with the final Document, even when its status is "error".
+// The answer only arrives once indexing is finished (up to ~120 s).
+export function uploadDocument(file) {
+  const formData = new FormData()
+  formData.append('file', file) // 'file' = the field name Multer expects
+  return request('/documents', { method: 'POST', formData })
+}
