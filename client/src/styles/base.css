@@ -67,3 +67,23 @@ p { margin: 0; }
 .badge-ready { background: var(--color-success-bg); color: var(--color-success); }
 .badge-indexing { background: var(--color-progress-bg); color: var(--color-progress); }
 .badge-error { background: var(--color-error-bg); color: var(--color-error); }
+
+/* Button variants and states */
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-sm { padding: var(--space-1) var(--space-3); }
+.btn-danger {
+  background: var(--color-error);
+  color: #ffffff;
+}
+.btn-danger:hover:not(:disabled) { filter: brightness(0.92); }
+.btn-quiet {
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+.btn-quiet:hover:not(:disabled) {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}

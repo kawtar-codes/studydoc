@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { listDocuments, uploadDocument } from '../api/documents.js'
+import {
+  deleteDocument,
+  listDocuments,
+  uploadDocument,
+} from '../api/documents.js'
+import DocumentRow from '../components/DocumentRow.jsx'
 import { validatePdf } from '../utils/validatePdf.js'
 import './LibraryPage.css'
 
@@ -63,6 +68,17 @@ export default function LibraryPage() {
     }
   }
 
+  // Passed to each row. Rejects on failure so the row can display the message.
+  async function handleDelete(id) {
+    try {
+      await deleteDocument(id)
+    } catch (err) {
+      // Already deleted elsewhere (another tab): the goal is reached anyway.
+      if (err.code !== 'DOCUMENT_NOT_FOUND') throw err
+    }
+    setDocuments((previous) => previous.filter((doc) => doc._id !== id))
+  }
+
   let content
 
   if (error) {
@@ -89,13 +105,10 @@ export default function LibraryPage() {
       </div>
     )
   } else {
-    // Temporary list: replaced by real rows in the next stage.
     content = (
-      <ul>
+      <ul className="doc-list">
         {documents.map((doc) => (
-          <li key={doc._id}>
-            {doc.originalName} ({doc.status})
-          </li>
+          <DocumentRow key={doc._id} doc={doc} onDelete={handleDelete} />
         ))}
       </ul>
     )
@@ -127,9 +140,16 @@ export default function LibraryPage() {
       </div>
 
       {uploadError && (
-        <p className="inline-error" role="alert">
-          {uploadError}
-        </p>
+        <div className="inline-error" role="alert">
+          <span>{uploadError}</span>
+          <button
+            type="button"
+            aria-label="Fermer ce message"
+            onClick={() => setUploadError(null)}
+          >
+            Fermer
+          </button>
+        </div>
       )}
       {pendingName && (
         <div className="pending-row" role="status">

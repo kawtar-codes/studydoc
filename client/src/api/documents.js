@@ -15,3 +15,8 @@ export function uploadDocument(file) {
   formData.append('file', file) // 'file' = the field name Multer expects
   return request('/documents', { method: 'POST', formData })
 }
+
+// Resolves with null (HTTP 204). Fails with DOCUMENT_NOT_FOUND if already gone.
+export function deleteDocument(id) {
+  return request(`/documents/${id}`, { method: 'DELETE' })
+}
