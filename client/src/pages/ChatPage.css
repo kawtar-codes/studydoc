@@ -1,0 +1,47 @@
+.back-link {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-primary);
+}
+
+/* Long file names must wrap instead of pushing the page sideways */
+.chat-title {
+  overflow-wrap: anywhere;
+}
+
+.state-box a.btn {
+  text-decoration: none;
+}
+
+.chat-notice {
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+}
+.chat-notice--error {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+.chat-notice--progress {
+  background: var(--color-progress-bg);
+  color: var(--color-progress);
+}
+
+/* Temporary plain layout: replaced by bubbles in Batch B */
+.chat-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.chat-question {
+  font-weight: 500;
+}
+.chat-answer {
+  margin-top: var(--space-2);
+  white-space: pre-wrap;
+}
