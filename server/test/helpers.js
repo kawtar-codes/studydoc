@@ -95,6 +95,10 @@ export async function newUser(name = 'Sara') {
   });
   if (res.status !== 201) throw new Error(`register failed: ${JSON.stringify(res.body)}`);
   client.user = res.body;
+  // Every document lives in a course: each test user gets one to start with
+  client.course = (await client.post('/courses', { name: 'Thermodynamique' })).body;
+  client.upload = (name = 'cours.pdf', courseId = client.course._id) =>
+    client.req('POST', '/documents', { form: pdfForm(name, { courseId }) });
   return client;
 }
 

@@ -2,6 +2,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import session from 'express-session';
 import authRoutes from './routes/authRoutes.js';
+import courseRoutes from './routes/courseRoutes.js';
 import documentRoutes from './routes/documentRoutes.js';
 import { requireAuth } from './middleware/requireAuth.js';
 
@@ -48,6 +49,7 @@ export function createApp({ sessionStore, sessionSecret, secureCookie = false })
   app.use('/api/auth', authRoutes);
 
   // Everything below needs a logged-in student.
+  app.use('/api/courses', requireAuth, courseRoutes);
   app.use('/api/documents', requireAuth, documentRoutes);
 
   // 404: runs only if no route above matched

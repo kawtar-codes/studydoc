@@ -53,11 +53,36 @@ wrong password), `TOO_MANY_ATTEMPTS` 429 (10 failed attempts per IP per 15 min).
 ### GET /health
 `200` → `{ "status": "ok", "db": "connected" }`
 
+### Courses
+
+A course groups documents (and, later, notes and cards). Course JSON:
+
+```json
+{ "_id": "…", "owner": "…", "name": "Thermodynamique", "color": "teal",
+  "examDate": "2027-01-20T00:00:00.000Z", "documentCount": 3,
+  "createdAt": "…", "updatedAt": "…" }
+```
+
+`color` is one of `indigo teal sage ochre terracotta plum rose slate`
+(default `indigo`). `examDate` is `null` or a day at midnight UTC.
+
+- `GET /courses` → the student's courses, alphabetical (French collation).
+- `POST /courses` body `{ name, color?, examDate?: "AAAA-MM-JJ" | null }` → `201`.
+- `GET /courses/:id` → one course.
+- `PATCH /courses/:id` body: any of `name`, `color`, `examDate` (`null` clears it).
+- `DELETE /courses/:id` → `204`. Deletes the course **and everything in it**:
+  each document goes through the normal document delete (RAG index, file,
+  messages), then the notes and cards of the course.
+
+Errors: `INVALID_COURSE_ID` 400, `COURSE_NOT_FOUND` 404, `NAME_REQUIRED` 400,
+`INVALID_COLOR` 400, `INVALID_DATE` 400, `VALIDATION_ERROR` 400 (name over 80 characters).
+
 ### GET /documents
-The student's documents, newest first. `200` → array of Documents.
+The student's documents, newest first. `?course=<id>` keeps only one course's. `200` → array of Documents.
 
 ### POST /documents
-Upload a PDF. `multipart/form-data`, field name **`file`**. PDF only, 20 MB max.
+Upload a PDF. `multipart/form-data` with two fields: **`courseId`** (one of
+the student's courses) and **`file`**. PDF only, 20 MB max.
 Waits for indexing: can take up to 120 s. Show a loading state.
 
 `201` → the final Document. **Check `status`**: indexing failures are not HTTP errors.
@@ -66,6 +91,7 @@ Waits for indexing: can take up to 120 s. Show a loading state.
 {
   "_id": "6b129a331da9fc41a8480969",
   "owner": "6b1c75dcf7c9f57f6eaf405e",
+  "course": "6b1c7a01f7c9f57f6eaf4071",
   "originalName": "cours.pdf",
   "size": 482113,
   "mimeType": "application/pdf",
@@ -82,7 +108,8 @@ If indexing failed: `"status": "error"` and an `errorMessage` to display
 student deletes the document and uploads it again.
 
 Errors: `INVALID_FILE_TYPE` 400, `FILE_TOO_LARGE` 413, `INVALID_UPLOAD` 400,
-`NO_FILE` 400, `INVALID_FILE_CONTENT` 400.
+`NO_FILE` 400, `INVALID_FILE_CONTENT` 400, `INVALID_COURSE_ID` 400,
+`COURSE_NOT_FOUND` 404.
 
 ### GET /documents/:id
 `200` → one Document. Errors: `INVALID_ID` 400, `DOCUMENT_NOT_FOUND` 404.

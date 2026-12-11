@@ -13,6 +13,7 @@ before(async () => {
 after(stopStack);
 
 const upload = (form) => sara.req('POST', '/documents', { form });
+const withCourse = (name) => pdfForm(name, { courseId: sara.course._id });
 const askRag = (documentId) =>
   fetch(`${process.env.RAG_URL}/ask`, {
     method: 'POST',
@@ -22,7 +23,7 @@ const askRag = (documentId) =>
 
 test('a valid PDF is indexed', async () => {
   const before = await filesOnDisk();
-  const r = await upload(pdfForm('cours.pdf'));
+  const r = await upload(withCourse('cours.pdf'));
   assert.equal(r.status, 201);
   assert.equal(r.body.status, 'ready');
   assert.equal(r.body.nbPages, 8);
@@ -58,20 +59,20 @@ test('rejected uploads leave nothing behind', async () => {
 });
 
 test('accents in file names survive', async () => {
-  const r = await upload(pdfForm('résumé.pdf'));
+  const r = await upload(withCourse('résumé.pdf'));
   assert.equal(r.body.originalName, 'résumé.pdf');
 });
 
 test('scanned PDF and indexing failure give status error', async () => {
-  let r = await upload(pdfForm('mock-scanned.pdf'));
+  let r = await upload(withCourse('mock-scanned.pdf'));
   assert.equal(r.status, 201);
   assert.equal(r.body.status, 'error');
-  r = await upload(pdfForm('mock-fail.pdf'));
+  r = await upload(withCourse('mock-fail.pdf'));
   assert.equal(r.body.status, 'error');
 });
 
 test('delete removes the RAG index, the file and the record', async () => {
-  const { body: doc } = await upload(pdfForm('a-supprimer.pdf'));
+  const { body: doc } = await upload(withCourse('a-supprimer.pdf'));
   const before = await filesOnDisk();
   assert.equal(await askRag(doc._id), 200);
   assert.equal((await sara.del(`/documents/${doc._id}`)).status, 204);
@@ -84,7 +85,7 @@ test('RAG service stopped: upload ends in error quickly', async () => {
   await stopMock();
   try {
     const started = Date.now();
-    const r = await upload(pdfForm('pendant-panne.pdf'));
+    const r = await upload(withCourse('pendant-panne.pdf'));
     assert.equal(r.body.status, 'error');
     assert.equal(r.body.errorMessage, "Service d'IA indisponible, réessayez plus tard");
     assert.ok(Date.now() - started < 10_000);

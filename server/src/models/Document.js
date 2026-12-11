@@ -9,6 +9,14 @@ const documentSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
+    // The course it belongs to (same owner). Required since Phase 3;
+    // older documents are moved into a course by src/scripts/migrate.js.
+    course: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Course',
+      required: true,
+      index: true,
+    },
     originalName: { type: String, required: true, trim: true },
     storedName: { type: String }, // file name on disk (set by Multer)
     size: { type: Number, required: true, min: 0 },

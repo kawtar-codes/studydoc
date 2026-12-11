@@ -66,7 +66,7 @@ test("a student never sees or touches another student's documents", async () => 
   const sara = await newUser('Sara');
   const yanis = await newUser('Yanis');
 
-  const up = await sara.req('POST', '/documents', { form: pdfForm('sara.pdf') });
+  const up = await sara.upload('sara.pdf');
   assert.equal(up.status, 201);
   assert.equal(up.body.storedName, undefined, 'internal file name not sent');
   const id = up.body._id;
