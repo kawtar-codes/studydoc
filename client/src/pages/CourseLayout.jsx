@@ -78,6 +78,9 @@ export default function CourseLayout() {
         <NavLink to="." end className="tab">
           Documents
         </NavLink>
+        <NavLink to="notes" className="tab">
+          Notes
+        </NavLink>
       </nav>
 
       <Outlet context={{ course }} />
