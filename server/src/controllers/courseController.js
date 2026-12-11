@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import Course, { COURSE_COLORS } from '../models/Course.js';
 import Document from '../models/Document.js';
 import Note from '../models/Note.js';
+import Card from '../models/Card.js';
 import { removeDocument } from '../services/documentRemoval.js';
 import { httpError } from '../utils/httpError.js';
 
@@ -105,6 +106,7 @@ export async function deleteCourse(req, res) {
     await removeDocument(doc);
   }
   await Note.deleteMany({ course: course._id, owner: req.userId });
+  await Card.deleteMany({ course: course._id, owner: req.userId });
   await course.deleteOne();
   res.status(204).end();
 }
