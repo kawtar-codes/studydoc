@@ -54,8 +54,11 @@
   margin-bottom: var(--space-1);
 }
 
-/* [Page 12] markers inside an answer */
+/* [Page 12] markers inside an answer, and source pages */
 .page-ref {
+  border: none;
+  line-height: 1.5;
+  vertical-align: baseline;
   display: inline-block;
   padding: 0 var(--space-1);
   border-radius: 4px;
@@ -96,11 +99,48 @@
   font-size: var(--text-sm);
 }
 
-.source-page {
+.source .page-ref {
   flex-shrink: 0;
-  font-weight: 600;
-  color: var(--color-progress);
-  font-variant-numeric: tabular-nums;
+  align-self: flex-start;
+}
+
+/* Clickable version: opens the PDF at that page */
+.page-ref--link {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.page-ref--link:hover {
+  background: var(--color-progress);
+  color: #ffffff;
+}
+
+.answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.bubble--refused .answer-actions {
+  border-top-color: rgb(138 90 18 / 0.2);
+}
+
+/* Three dots that pulse while the AI answers */
+.pending-dots {
+  display: inline-block;
+  width: 1.5em;
+  margin-right: var(--space-2);
+}
+.pending-dots::before {
+  content: '•••';
+  letter-spacing: 2px;
+  animation: pending-pulse 1.2s ease-in-out infinite;
+}
+@keyframes pending-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
 }
 
 .source-text {
@@ -114,6 +154,6 @@
 
   .source {
     flex-direction: column;
-    gap: 0;
+    gap: var(--space-1);
   }
 }

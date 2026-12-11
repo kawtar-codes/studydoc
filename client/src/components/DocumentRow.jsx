@@ -102,13 +102,10 @@ export default function DocumentRow({ doc, courseId, onDelete }) {
   return (
     <li className="doc-row">
       <div className="doc-main">
-        {doc.status === 'ready' ? (
-          <Link className="doc-name" to={`/courses/${courseId}/documents/${doc._id}`}>
-            {doc.originalName}
-          </Link>
-        ) : (
-          <span className="doc-name">{doc.originalName}</span>
-        )}
+        {/* Always a link: even before it is ready, the PDF can be read */}
+        <Link className="doc-name" to={`/courses/${courseId}/documents/${doc._id}`}>
+          {doc.originalName}
+        </Link>
         <p className="doc-meta">{details}</p>
         {doc.status === 'error' && (
           <p className="doc-error">

@@ -1,19 +1,84 @@
 /* Shared styles (.page-header, .inline-error, .state-box) live in styles/feedback.css */
 
+/* The study view fills the screen: the PDF and the conversation scroll
+   on their own, the question box stays at the bottom. */
+.study {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: var(--space-4) var(--space-6);
+  gap: var(--space-4);
+}
 
-.chat-header {
-  margin-bottom: var(--space-4);
+.study-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.study-heading {
+  min-width: 0;
+}
+
+.study-heading .back-link {
+  margin-bottom: var(--space-1);
+  color: var(--course, var(--color-primary));
+  font-weight: 500;
 }
 
 /* Long file names must wrap instead of pushing the page sideways */
-.chat-title {
+.study-title {
+  font-size: var(--text-lg);
   overflow-wrap: anywhere;
 }
 
-.chat-meta {
+.study-meta {
   margin-top: var(--space-1);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
+}
+
+.study-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
+  gap: var(--space-6);
+}
+
+.study-pdf,
+.study-chat {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--space-2);
+}
+
+.chat-empty {
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-secondary);
+}
+
+.chat-empty h2 {
+  font-size: var(--text-md);
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.chat-example {
+  margin-top: var(--space-3);
+  font-family: var(--font-serif);
+  font-style: italic;
 }
 
 .chat-notice {
@@ -40,12 +105,64 @@
   gap: var(--space-6);
 }
 
-/* The question box stays visible at the bottom while the log scrolls */
 .chat-composer {
-  position: sticky;
-  bottom: 0;
-  margin-top: var(--space-6);
-  padding: var(--space-4) 0;
-  background: var(--color-bg);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
+}
+
+/* Document / Questions switch: only on narrow screens */
+.pane-switch {
+  display: none;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: var(--radius);
+  background: var(--color-border);
+}
+
+.pane-tab {
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pane-tab[aria-selected='true'] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 1100px) {
+  .study-header {
+    align-items: center;
+  }
+
+  .pane-switch {
+    display: flex;
+  }
+
+  .study-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .study-body[data-pane='chat'] .study-pdf,
+  .study-body[data-pane='pdf'] .study-chat {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .study {
+    height: calc(100dvh - 53px); /* minus the top bar */
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .study-header {
+    flex-wrap: wrap;
+  }
 }
