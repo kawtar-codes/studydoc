@@ -74,3 +74,9 @@
 .state-box--error h2 {
   color: var(--color-error);
 }
+
+/* A state box that is the whole screen (auth check, fatal errors) */
+.state-box--page {
+  max-width: 480px;
+  margin: 20vh auto 0;
+}
