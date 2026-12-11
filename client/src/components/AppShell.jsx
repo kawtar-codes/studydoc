@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { NavLink, Outlet, useMatch, useNavigate } from 'react-router'
-import { LogOut, Menu, Plus, Sun, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router'
+import { Layers, LogOut, Menu, Plus, Sun, X } from 'lucide-react'
+import { getCardStats } from '../api/cards.js'
 import { useAuth } from '../auth/useAuth.js'
 import { useCourses } from '../courses/useCourses.js'
 import { courseStyle } from '../utils/courseColors.js'
@@ -18,6 +19,20 @@ export default function AppShell() {
   const [creating, setCreating] = useState(false)
   // The study view uses the whole width and height: no page padding
   const fullBleed = useMatch('/courses/:courseId/documents/:docId') !== null
+
+  // Number of cards due today, shown next to "Révision". Re-read on every
+  // page change (after a session, a new card...): one small aggregate query.
+  const { pathname } = useLocation()
+  const [dueCount, setDueCount] = useState(0)
+  useEffect(() => {
+    let cancelled = false
+    getCardStats()
+      .then((stats) => !cancelled && setDueCount(stats.due))
+      .catch(() => {}) // the badge is a hint: no error message for it
+    return () => {
+      cancelled = true
+    }
+  }, [pathname])
 
   // On phones, following any link in the drawer closes it
   function closeMenuOnLink(event) {
@@ -57,6 +72,17 @@ export default function AppShell() {
             <NavLink to="/" end className="nav-link">
               <Sun size={18} aria-hidden="true" />
               Aujourd’hui
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/review" className="nav-link">
+              <Layers size={18} aria-hidden="true" />
+              Révision
+              {dueCount > 0 && (
+                <span className="nav-badge" aria-label={`${dueCount} à réviser`}>
+                  {dueCount}
+                </span>
+              )}
             </NavLink>
           </li>
         </ul>
