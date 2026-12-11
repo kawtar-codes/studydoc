@@ -86,7 +86,9 @@ export default function CourseLayout() {
         </NavLink>
       </nav>
 
-      <Outlet context={{ course }} />
+      {/* key: going to another course gives the tab a fresh state, so data
+          of the previous course can never show up (or be used) here */}
+      <Outlet key={course._id} context={{ course }} />
 
       <CourseDialog open={editing} onClose={() => setEditing(false)} course={course} />
       <ConfirmDialog

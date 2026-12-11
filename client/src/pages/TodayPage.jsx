@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Plus } from 'lucide-react'
+import { MessageSquareText, Play, Plus } from 'lucide-react'
 import { useAuth } from '../auth/useAuth.js'
 import { useCourses } from '../courses/useCourses.js'
+import { getDashboard } from '../api/dashboard.js'
 import { courseStyle } from '../utils/courseColors.js'
-import { countdownLabel } from '../utils/dates.js'
+import { countdownLabel, daysUntil, relativeDay } from '../utils/dates.js'
 import CourseDialog from '../components/CourseDialog.jsx'
+import WeeklyChart from '../components/WeeklyChart.jsx'
 import './TodayPage.css'
 
 const todayFormat = new Intl.DateTimeFormat('fr-FR', {
@@ -14,12 +16,38 @@ const todayFormat = new Intl.DateTimeFormat('fr-FR', {
   month: 'long',
 })
 
+// Courses with an upcoming exam first (closest first), then the others
+function byExam(a, b) {
+  const da = daysUntil(a.examDate)
+  const db = daysUntil(b.examDate)
+  const ka = da === null || da < 0 ? Infinity : da
+  const kb = db === null || db < 0 ? Infinity : db
+  return ka - kb || a.name.localeCompare(b.name, 'fr')
+}
+
+// The home screen: what to do today. Resume the last document, review
+// the cards that are due, see each course's progress and the week's work.
 export default function TodayPage() {
   const { user } = useAuth()
   const { courses, error } = useCourses()
-  const [creating, setCreating] = useState(false)
   const navigate = useNavigate()
+  const [creating, setCreating] = useState(false)
   const [today] = useState(() => new Date()) // read once, not on every render
+  const [dashboard, setDashboard] = useState(null)
+  const [dashboardError, setDashboardError] = useState(null)
+
+  useEffect(() => {
+    let cancelled = false
+    getDashboard()
+      .then((data) => !cancelled && setDashboard(data))
+      .catch((err) => !cancelled && setDashboardError(err))
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const courseOf = (id) => courses?.find((c) => c._id === id)
+  const statsOf = (id) => dashboard?.cards.byCourse.find((row) => row.course === id)
 
   let content
   if (error) {
@@ -50,33 +78,169 @@ export default function TodayPage() {
       </div>
     )
   } else {
+    const due = dashboard?.cards.due ?? 0
+    const dueCourses = dashboard?.cards.byCourse.filter((row) => row.due > 0) ?? []
+    const resume = dashboard?.resume
+    const resumeCourse = resume && courseOf(resume.document.course)
+
     content = (
-      <section aria-labelledby="courses-title">
-        <h2 id="courses-title" className="section-title">
-          Mes cours
-        </h2>
-        <ul className="course-grid">
-          {courses.map((course) => (
-            <li key={course._id}>
+      <>
+        {dashboardError && (
+          <p className="form-error" role="alert">
+            Le tableau de bord n’a pas pu être chargé : {dashboardError.message}
+          </p>
+        )}
+
+        <div className="today-top">
+          {/* 1. Today's revision */}
+          <section className="today-panel today-review" aria-labelledby="review-title">
+            <h2 id="review-title" className="panel-title">
+              À réviser aujourd’hui
+            </h2>
+            {dashboard === null ? (
+              <p className="panel-muted">…</p>
+            ) : due > 0 ? (
+              <>
+                <p className="today-big">
+                  {due} <span>fiche{due > 1 ? 's' : ''}</span>
+                </p>
+                <ul className="due-chips">
+                  {dueCourses.map((row) => {
+                    const course = courseOf(row.course)
+                    return (
+                      course && (
+                        <li key={row.course} className="course-tag" style={courseStyle(course)}>
+                          {course.name} · {row.due}
+                        </li>
+                      )
+                    )
+                  })}
+                </ul>
+                <Link to="/review" className="btn btn-primary">
+                  <Play size={16} aria-hidden="true" />
+                  Commencer la révision
+                </Link>
+              </>
+            ) : (
+              <p className="panel-muted">
+                {dashboard.cards.total > 0
+                  ? 'Rien à réviser : toutes vos fiches sont à jour.'
+                  : 'Pas encore de fiches. Dans la vue d’étude, « Créer une fiche » transforme une réponse en fiche de révision.'}
+              </p>
+            )}
+          </section>
+
+          {/* 2. Resume where the student stopped */}
+          <section className="today-panel" aria-labelledby="resume-title">
+            <h2 id="resume-title" className="panel-title">
+              Reprendre
+            </h2>
+            {dashboard === null ? (
+              <p className="panel-muted">…</p>
+            ) : resume ? (
               <Link
-                to={`/courses/${course._id}`}
-                className="course-card"
-                style={courseStyle(course)}
+                to={`/courses/${resume.document.course}/documents/${resume.document._id}`}
+                className="resume-link"
+                style={courseStyle(resumeCourse)}
               >
-                <span className="course-card-name">{course.name}</span>
-                <span className="course-card-meta">
-                  {course.documentCount} document{course.documentCount > 1 ? 's' : ''}
+                <span className="course-tag">{resumeCourse?.name}</span>
+                <span className="resume-doc">{resume.document.originalName}</span>
+                <span className="resume-question">
+                  <MessageSquareText size={15} aria-hidden="true" />
+                  « {resume.question} » · {relativeDay(resume.askedAt, today)}
                 </span>
-                {course.examDate && (
-                  <span className="course-card-countdown">
-                    {countdownLabel(course.examDate)}
-                  </span>
-                )}
               </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+            ) : (
+              <p className="panel-muted">
+                Ouvrez un document d’un cours et posez-lui une question : vous la
+                retrouverez ici.
+              </p>
+            )}
+          </section>
+        </div>
+
+        {/* 3. Courses, closest exam first */}
+        <section aria-labelledby="courses-title" className="today-section">
+          <h2 id="courses-title" className="section-title">
+            Mes cours
+          </h2>
+          <ul className="course-grid">
+            {[...courses].sort(byExam).map((course) => {
+              const stats = statsOf(course._id)
+              const mastered = stats?.total ? Math.round((stats.mastered / stats.total) * 100) : null
+              return (
+                <li key={course._id}>
+                  <Link to={`/courses/${course._id}`} className="course-card" style={courseStyle(course)}>
+                    <span className="course-card-top">
+                      <span className="course-card-name">{course.name}</span>
+                      {course.examDate && (
+                        <span className="course-card-countdown">{countdownLabel(course.examDate)}</span>
+                      )}
+                    </span>
+                    <span className="course-card-meta">
+                      {course.documentCount} document{course.documentCount > 1 ? 's' : ''}
+                      {stats?.total ? ` · ${stats.total} fiche${stats.total > 1 ? 's' : ''}` : ''}
+                      {stats?.due ? ` · ${stats.due} à réviser` : ''}
+                    </span>
+                    {mastered !== null && (
+                      <span className="mastery">
+                        <span className="mastery-track" aria-hidden="true">
+                          <span style={{ width: `${mastered}%` }} />
+                        </span>
+                        <span className="mastery-label">{mastered} % maîtrisées</span>
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+
+        {/* 4. The week's work and the cards to rework */}
+        {dashboard && (
+          <div className="today-bottom">
+            <section className="today-panel" aria-labelledby="activity-title">
+              <h2 id="activity-title" className="panel-title">
+                Questions posées
+              </h2>
+              <WeeklyChart weeks={dashboard.questionsPerWeek} now={today} />
+            </section>
+            <section className="today-panel" aria-labelledby="weak-title">
+              <h2 id="weak-title" className="panel-title">
+                Fiches à retravailler
+              </h2>
+              {dashboard.weakCards.length === 0 ? (
+                <p className="panel-muted">
+                  Les fiches que vous oubliez le plus souvent apparaîtront ici,
+                  avec un lien vers leur page.
+                </p>
+              ) : (
+                <ul className="weak-list">
+                  {dashboard.weakCards.map((card) => (
+                    <li key={card._id} style={courseStyle(courseOf(card.course))}>
+                      <span className="weak-front">{card.front}</span>
+                      <span className="weak-meta">
+                        oubliée {card.lapses} fois
+                        {card.document && (
+                          <>
+                            {' · '}
+                            <Link
+                              to={`/courses/${card.course}/documents/${card.document._id}${card.page ? `?page=${card.page}` : ''}`}
+                            >
+                              relire{card.page ? ` p. ${card.page}` : ''}
+                            </Link>
+                          </>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        )}
+      </>
     )
   }
 
