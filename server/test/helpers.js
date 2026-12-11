@@ -99,6 +99,12 @@ export async function newUser(name = 'Sara') {
   client.course = (await client.post('/courses', { name: 'Thermodynamique' })).body;
   client.upload = (name = 'cours.pdf', courseId = client.course._id) =>
     client.req('POST', '/documents', { form: pdfForm(name, { courseId }) });
+  // Upload, then wait for the background indexing to finish
+  client.uploadIndexed = async (name, courseId) => {
+    const r = await client.upload(name, courseId);
+    if (r.status !== 201) return r;
+    return { ...r, body: await waitIndexed(client, r.body._id) };
+  };
   return client;
 }
 
@@ -116,4 +122,15 @@ export async function filesOnDisk() {
   const { readdir } = await import('node:fs/promises');
   const { UPLOADS_DIR } = await import('../src/middleware/upload.js');
   return (await readdir(UPLOADS_DIR)).length;
+}
+
+// Polls the document like the browser does, until it leaves "indexing"
+export async function waitIndexed(client, id, timeoutMs = 15_000) {
+  const started = Date.now();
+  for (;;) {
+    const { body } = await client.get(`/documents/${id}`);
+    if (body.status !== 'indexing') return body;
+    if (Date.now() - started > timeoutMs) throw new Error(`still indexing: ${id}`);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
 }

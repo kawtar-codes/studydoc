@@ -10,8 +10,8 @@ let broken;
 before(async () => {
   await startStack();
   sara = await newUser('Sara');
-  ready = (await sara.upload('cours.pdf')).body;
-  broken = (await sara.upload('mock-scanned.pdf')).body;
+  ready = (await sara.uploadIndexed('cours.pdf')).body;
+  broken = (await sara.uploadIndexed('mock-scanned.pdf')).body;
 });
 after(stopStack);
 

@@ -83,9 +83,15 @@ The student's documents, newest first. `?course=<id>` keeps only one course's. `
 ### POST /documents
 Upload a PDF. `multipart/form-data` with two fields: **`courseId`** (one of
 the student's courses) and **`file`**. PDF only, 20 MB max.
-Waits for indexing: can take up to 120 s. Show a loading state.
+Answers **at once** with `201` and `status: "indexing"`. Express then sends
+the PDF to the RAG service in the background (same `/index` request as
+before, up to 120 s) and sets `status` to `ready` or `error`. The browser
+polls `GET /documents/:id` (or the list) every 3 s while a document is
+`indexing`. Indexing failures are not HTTP errors: they show up as
+`status: "error"` with an `errorMessage`.
 
-`201` → the final Document. **Check `status`**: indexing failures are not HTTP errors.
+If the student deletes a document while it is indexing, the late result is
+dropped and the index the RAG service built is deleted.
 
 ```json
 {
@@ -113,6 +119,11 @@ Errors: `INVALID_FILE_TYPE` 400, `FILE_TOO_LARGE` 413, `INVALID_UPLOAD` 400,
 
 ### GET /documents/:id
 `200` → one Document. Errors: `INVALID_ID` 400, `DOCUMENT_NOT_FOUND` 404.
+
+### GET /documents/:id/file
+The stored PDF (`application/pdf`, `Content-Disposition: inline`), for the
+viewer in the study page. Owner only. Supports HTTP Range requests.
+Errors: `INVALID_ID` 400, `DOCUMENT_NOT_FOUND` 404, `FILE_NOT_FOUND` 404.
 
 ### DELETE /documents/:id
 Deletes the RAG index, the PDF file, the document's messages and the record.
@@ -192,7 +203,7 @@ Errors: `INVALID_ID` 400, `DOCUMENT_NOT_FOUND` 404.
 
 | `status` | Meaning | Chat allowed |
 |---|---|---|
-| `indexing` | Being processed (only visible while an upload is running) | No |
+| `indexing` | Being processed in the background (poll until it changes) | No (the PDF can already be read) |
 | `ready` | Indexed | Yes |
 | `error` | Failed, see `errorMessage` | No (history still readable) |
 

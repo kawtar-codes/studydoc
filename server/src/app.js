@@ -59,6 +59,10 @@ export function createApp({ sessionStore, sessionSecret, secureCookie = false })
 
   // Error handler: Express recognizes it by its 4 parameters
   app.use((err, req, res, next) => {
+    // The response already started (e.g. a file stream broke halfway):
+    // too late for a JSON error, let Express close the connection.
+    if (res.headersSent) return next(err);
+
     // A body that is not valid JSON: the parser's English text is replaced
     // by a stable code like every other error.
     if (err.type === 'entity.parse.failed') {

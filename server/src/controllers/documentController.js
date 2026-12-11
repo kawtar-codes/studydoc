@@ -4,6 +4,7 @@ import Document from '../models/Document.js';
 import { indexDocument, deleteIndex, RagError } from '../services/ragClient.js';
 import { removeDocument, removeFile } from '../services/documentRemoval.js';
 import { findOwnCourse } from './courseController.js';
+import { UPLOADS_DIR } from '../middleware/upload.js';
 import { httpError } from '../utils/httpError.js';
 
 // Finds one of the student's own documents. Someone else's document answers
@@ -32,34 +33,49 @@ async function isPdf(filePath) {
 // RAG errors after which no index can exist on the RAG side
 const NO_INDEX_LEFT = ['INVALID_FILE', 'EMPTY_PDF', 'ALREADY_INDEXED'];
 
-// Sends the PDF to the RAG service and saves the final status (ready or error).
-// Express waits for the answer (synchronous indexing, 120 s timeout in ragClient).
-async function indexOrFail(doc, filePath) {
+// Background indexing: sends the PDF to the RAG service and saves the final
+// status (ready or error). The upload request has already been answered;
+// the browser polls GET /documents/:id until the status changes.
+// The request sent to /index is exactly the same as before: only *when*
+// Express waits for it changed.
+async function indexInBackground(doc, filePath) {
+  let update;
   try {
     const result = await indexDocument({
       documentId: doc._id,
       filePath,
       originalName: doc.originalName,
     });
-    doc.status = 'ready';
-    doc.nbPages = result.nbPages;
-    doc.nbChunks = result.nbChunks;
-    doc.errorMessage = undefined;
+    update = {
+      $set: { status: 'ready', nbPages: result.nbPages, nbChunks: result.nbChunks },
+      $unset: { errorMessage: 1 },
+    };
   } catch (err) {
-    doc.status = 'error';
+    let errorMessage;
     if (err instanceof RagError) {
-      doc.errorMessage = err.message;
+      errorMessage = err.message;
       if (!NO_INDEX_LEFT.includes(err.code)) {
-        // The RAG service may have kept a partial or late index: best-effort cleanup,
-        // not awaited (a frozen service would delay the response), failures ignored
+        // The RAG service may have kept a partial or late index: best-effort cleanup
         deleteIndex(doc._id).catch(() => {});
       }
     } else {
       console.error('Unexpected error while indexing:', err);
-      doc.errorMessage = "Erreur interne pendant l'indexation";
+      errorMessage = "Erreur interne pendant l'indexation";
     }
+    update = { $set: { status: 'error', errorMessage } };
   }
-  await doc.save();
+
+  // updateOne with status "indexing" in the filter, not doc.save(): if the
+  // student deleted the document while it was indexing, nothing matches and
+  // we must not bring it back. The RAG index it just built is then an
+  // orphan, so it is removed.
+  const { matchedCount } = await Document.updateOne(
+    { _id: doc._id, status: 'indexing' },
+    update
+  );
+  if (matchedCount === 0 && update.$set.status === 'ready') {
+    deleteIndex(doc._id).catch(() => {});
+  }
 }
 
 // GET /api/documents            all the student's documents
@@ -115,9 +131,13 @@ export async function uploadDocument(req, res) {
     throw err;
   }
 
-  // status is "indexing" in MongoDB while we wait; becomes "ready" or "error"
-  await indexOrFail(doc, filePath);
+  // Answer at once with status "indexing"; it becomes "ready" or "error" later.
   res.status(201).json(doc);
+  // Not awaited, so every error must be caught here: an unhandled rejection
+  // would stop the whole server.
+  indexInBackground(doc, filePath).catch((err) =>
+    console.error(`Indexing of ${doc._id} could not be saved:`, err)
+  );
 }
 
 // DELETE /api/documents/:id   (order and reasons: services/documentRemoval.js)
@@ -125,4 +145,32 @@ export async function deleteDocument(req, res) {
   const doc = await findOwnDocument(req.params.id, req.userId);
   await removeDocument(doc);
   res.status(204).end();
+}
+
+// GET /api/documents/:id/file   the stored PDF, for the viewer in the study page
+export async function getDocumentFile(req, res) {
+  const doc = await findOwnDocument(req.params.id, req.userId);
+  if (!doc.storedName) {
+    throw httpError(404, 'Fichier introuvable.', 'FILE_NOT_FOUND');
+  }
+  // inline: the browser shows it instead of downloading it.
+  // filename*: RFC 5987 encoding, so accents survive.
+  const filename = encodeURIComponent(doc.originalName);
+  res.set({
+    'Content-Type': 'application/pdf',
+    'Content-Disposition': `inline; filename*=UTF-8''${filename}`,
+    'Cache-Control': 'private, max-age=3600', // only this browser may cache it
+    'X-Content-Type-Options': 'nosniff',
+  });
+  // sendFile streams the file (no full copy in memory) and handles Range
+  // requests, which PDF viewers use to load big files page by page.
+  await new Promise((resolve, reject) => {
+    res.sendFile(doc.storedName, { root: UPLOADS_DIR }, (err) => {
+      if (!err) return resolve();
+      if (err.code === 'ENOENT') {
+        return reject(httpError(404, 'Fichier introuvable.', 'FILE_NOT_FOUND'));
+      }
+      reject(err);
+    });
+  });
 }
