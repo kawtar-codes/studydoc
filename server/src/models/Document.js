@@ -2,6 +2,13 @@ import mongoose from 'mongoose';
 
 const documentSchema = new mongoose.Schema(
   {
+    // The student who uploaded it. Every query filters on it.
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
     originalName: { type: String, required: true, trim: true },
     storedName: { type: String }, // file name on disk (set by Multer)
     size: { type: Number, required: true, min: 0 },
@@ -17,5 +24,14 @@ const documentSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// storedName is the internal file name on disk: the browser never needs it
+documentSchema.set('toJSON', {
+  transform: (doc, ret) => {
+    delete ret.storedName;
+    delete ret.__v;
+    return ret;
+  },
+});
 
 export default mongoose.model('Document', documentSchema);

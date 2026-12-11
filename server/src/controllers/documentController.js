@@ -7,11 +7,13 @@ import { UPLOADS_DIR } from '../middleware/upload.js';
 import { indexDocument, deleteIndex, RagError } from '../services/ragClient.js';
 import { httpError } from '../utils/httpError.js';
 
-async function findOr404(id) {
+// Finds one of the student's own documents. Someone else's document answers
+// 404 exactly like a missing one: its existence is not revealed.
+export async function findOwnDocument(id, userId) {
   if (!mongoose.isValidObjectId(id)) {
     throw httpError(400, 'Identifiant de document invalide.', 'INVALID_ID');
   }
-  const doc = await Document.findById(id);
+  const doc = await Document.findOne({ _id: id, owner: userId });
   if (!doc) throw httpError(404, 'Document introuvable.', 'DOCUMENT_NOT_FOUND');
   return doc;
 }
@@ -65,12 +67,12 @@ async function indexOrFail(doc, filePath) {
 }
 
 export async function listDocuments(req, res) {
-  const docs = await Document.find().sort({ createdAt: -1 });
+  const docs = await Document.find({ owner: req.userId }).sort({ createdAt: -1 });
   res.json(docs);
 }
 
 export async function getDocument(req, res) {
-  res.json(await findOr404(req.params.id));
+  res.json(await findOwnDocument(req.params.id, req.userId));
 }
 
 // Runs after the uploadPdf middleware: the file is already saved on disk
@@ -94,6 +96,7 @@ export async function uploadDocument(req, res) {
       );
     }
     doc = await Document.create({
+      owner: req.userId,
       originalName: originalname,
       storedName: filename,
       size,
@@ -114,7 +117,7 @@ export async function uploadDocument(req, res) {
 // Messages go before the record: the record is what makes them reachable,
 // so a failure here leaves a document the student can simply delete again.
 export async function deleteDocument(req, res) {
-  const doc = await findOr404(req.params.id);
+  const doc = await findOwnDocument(req.params.id, req.userId);
 
   try {
     await deleteIndex(doc._id);
