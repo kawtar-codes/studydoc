@@ -231,6 +231,27 @@ Errors: `INVALID_ID` 400, `CARD_NOT_FOUND` 404, `FRONT_REQUIRED` 400,
 `BACK_REQUIRED` 400, `KNOWN_REQUIRED` 400, `COURSE_REQUIRED` 400,
 `INVALID_DATE` 400, plus the source-link errors of notes.
 
+### GET /dashboard
+`?before=<ISO date>&tz=<Area/City>`.
+Everything the Today page needs, in one request. `tz` is the browser's time
+zone (weeks start on the student's Monday); default `UTC`.
+
+```json
+{
+  "resume": { "question": "…", "askedAt": "…",
+              "document": { "_id": "…", "originalName": "chap2.pdf", "course": "…", "status": "ready" } },
+  "questionsPerWeek": [ { "weekStart": "2026-12-06T23:00:00.000Z", "questions": 3, "documents": 1 } ],
+  "cards": { "total": 12, "due": 4, "mastered": 3, "byCourse": [ … same as /cards/stats … ] },
+  "weakCards": [ { "_id": "…", "front": "…", "course": "…", "box": 1, "lapses": 3,
+                   "document": { "_id": "…", "originalName": "…" }, "page": 14 } ]
+}
+```
+
+`resume` is the last question asked, `null` if none or if its document was
+deleted. `questionsPerWeek` covers the last 6 weeks (weeks without questions
+are absent). `weakCards`: the 5 cards missed most often.
+Errors: `INVALID_DATE` 400, `INVALID_TIMEZONE` 400.
+
 ## Error codes
 
 | Code | HTTP | Meaning | Suggested UI reaction |
