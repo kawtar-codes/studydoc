@@ -35,7 +35,11 @@ p { margin: 0; }
 
 /* Buttons */
 .btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-decoration: none;
   padding: var(--space-2) var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius);
@@ -86,4 +90,38 @@ p { margin: 0; }
 .btn-quiet:hover:not(:disabled) {
   background: var(--color-error-bg);
   color: var(--color-error);
+}
+
+/* Text read by screen readers but not shown */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Discreet button without the red hover (navigation, menus) */
+.btn-quiet-neutral {
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+.btn-quiet-neutral:hover:not(:disabled) {
+  background: var(--color-bg);
+  color: var(--color-text);
 }

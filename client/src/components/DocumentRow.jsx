@@ -11,7 +11,7 @@ const STATUS = {
 
 // onDelete(id) is provided by the page, which owns the list.
 // It must reject when the deletion fails, so this row can show the message.
-export default function DocumentRow({ doc, onDelete }) {
+export default function DocumentRow({ doc, courseId, onDelete }) {
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState(null)
@@ -103,7 +103,7 @@ export default function DocumentRow({ doc, onDelete }) {
     <li className="doc-row">
       <div className="doc-main">
         {doc.status === 'ready' ? (
-          <Link className="doc-name" to={`/documents/${doc._id}`}>
+          <Link className="doc-name" to={`/courses/${courseId}/documents/${doc._id}`}>
             {doc.originalName}
           </Link>
         ) : (

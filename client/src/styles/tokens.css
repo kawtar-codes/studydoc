@@ -25,6 +25,23 @@
   --color-error: #a43a33;
   --color-error-bg: #fbe9e7;
 
+  /* Course colours: each passes 4.5:1 on white and on --color-bg, so it can
+     be used for text as well as for the thin "spine" that marks a course.
+     The -bg variants are light tints for backgrounds. */
+  --course-indigo: #3d5a98;
+  --course-teal: #2a7378;
+  --course-sage: #4a7546;
+  --course-ochre: #8f6210;
+  --course-terracotta: #a9503a;
+  --course-plum: #76487f;
+  --course-rose: #a2445f;
+  --course-slate: #556070;
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --shadow-sm: 0 1px 2px rgb(27 36 51 / 0.06);
+  --shadow-md: 0 4px 16px rgb(27 36 51 / 0.1);
+
   /* Typography */
   --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Source Serif 4', Georgia, serif;
@@ -33,6 +50,7 @@
   --text-md: 1rem;      /* 16px */
   --text-lg: 1.25rem;   /* 20px */
   --text-xl: 1.75rem;   /* 28px */
+  --text-reading: 1.0625rem; /* 17px: answers, notes and cards */
 
   /* Spacing scale (4px base) */
   --space-1: 0.25rem;

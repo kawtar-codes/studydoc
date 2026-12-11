@@ -1,34 +1,24 @@
-import { Link, Route, Routes } from 'react-router'
+import { Route, Routes } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
-import { useAuth } from './auth/useAuth.js'
-import LibraryPage from './pages/LibraryPage.jsx'
-import ChatPage from './pages/ChatPage.jsx'
+import { CoursesProvider } from './courses/CoursesProvider.jsx'
+import AppShell from './components/AppShell.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
+import TodayPage from './pages/TodayPage.jsx'
+import CourseLayout from './pages/CourseLayout.jsx'
+import CourseDocumentsTab from './pages/CourseDocumentsTab.jsx'
+import ChatPage from './pages/ChatPage.jsx'
+import DocumentRedirect from './pages/DocumentRedirect.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
-function PrivateLayout({ children }) {
-  const { user, logout } = useAuth()
-  return (
-    <>
-      <header className="app-header">
-        <Link to="/" className="app-wordmark">StudyDoc</Link>
-        <div className="app-user">
-          <span>{user.name}</span>
-          <button type="button" className="btn btn-quiet btn-sm" onClick={logout}>
-            Se déconnecter
-          </button>
-        </div>
-      </header>
-      <main className="app-main">{children}</main>
-    </>
-  )
-}
-
-const privatePage = (page) => (
+// Private pages share one layout route: the guard, the courses data and
+// the sidebar are set up once, and each page renders in AppShell's <Outlet>.
+const privateShell = (
   <RequireAuth>
-    <PrivateLayout>{page}</PrivateLayout>
+    <CoursesProvider>
+      <AppShell />
+    </CoursesProvider>
   </RequireAuth>
 )
 
@@ -38,9 +28,15 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/" element={privatePage(<LibraryPage />)} />
-        <Route path="/documents/:id" element={privatePage(<ChatPage />)} />
-        <Route path="*" element={privatePage(<NotFoundPage />)} />
+        <Route element={privateShell}>
+          <Route index element={<TodayPage />} />
+          <Route path="courses/:courseId" element={<CourseLayout />}>
+            <Route index element={<CourseDocumentsTab />} />
+          </Route>
+          <Route path="courses/:courseId/documents/:docId" element={<ChatPage />} />
+          <Route path="documents/:id" element={<DocumentRedirect />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
       </Routes>
     </AuthProvider>
   )

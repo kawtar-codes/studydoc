@@ -14,7 +14,7 @@ const GONE_CODES = ['DOCUMENT_NOT_FOUND', 'INVALID_ID']
 const NOT_READY_CODES = ['DOCUMENT_NOT_READY', 'INDEX_NOT_FOUND']
 
 export default function ChatPage() {
-  const { id } = useParams() // the document id, read from the URL
+  const { courseId, docId: id } = useParams() // read from the URL
 
   // null = not loaded yet
   const [doc, setDoc] = useState(null)
@@ -102,8 +102,8 @@ export default function ChatPage() {
       <div className="state-box" role="alert">
         <h2>Ce document n’existe plus</h2>
         <p>Il a peut-être été supprimé.</p>
-        <Link to="/" className="btn btn-secondary">
-          Retour à la bibliothèque
+        <Link to={`/courses/${courseId}`} className="btn btn-secondary">
+          Retour au cours
         </Link>
       </div>
     ) : (
@@ -143,7 +143,7 @@ export default function ChatPage() {
 
         {doc.status === 'error' && (
           <div className="chat-notice chat-notice--error" role="status">
-            {doc.errorMessage} Supprimez ce document dans la bibliothèque, puis
+            {doc.errorMessage} Supprimez ce document dans le cours, puis
             importez-le à nouveau.
           </div>
         )}
@@ -203,11 +203,11 @@ export default function ChatPage() {
   }
 
   return (
-    <>
-      <Link to="/" className="back-link">
-        Retour à la bibliothèque
+    <div className="page">
+      <Link to={`/courses/${courseId}`} className="back-link">
+        Retour au cours
       </Link>
       {content}
-    </>
+    </div>
   )
 }

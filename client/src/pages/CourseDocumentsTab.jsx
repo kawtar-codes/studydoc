@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
+import { useOutletContext } from 'react-router'
+import { Upload } from 'lucide-react'
 import {
   deleteDocument,
   listDocuments,
   uploadDocument,
 } from '../api/documents.js'
 import DocumentRow from '../components/DocumentRow.jsx'
+import { useCourses } from '../courses/useCourses.js'
 import { validatePdf } from '../utils/validatePdf.js'
-import './LibraryPage.css'
+import './CourseDocumentsTab.css'
 
-export default function LibraryPage() {
+// The "Documents" tab of a course: its PDFs, upload and delete.
+export default function CourseDocumentsTab() {
+  const { course } = useOutletContext() // given by CourseLayout
+  const { reload: reloadCourses } = useCourses() // refreshes documentCount
   // null = not loaded yet, [] = loaded but empty
   const [documents, setDocuments] = useState(null)
   const [error, setError] = useState(null)
@@ -22,7 +28,7 @@ export default function LibraryPage() {
   useEffect(() => {
     let cancelled = false
 
-    listDocuments()
+    listDocuments(course._id)
       .then((data) => {
         if (!cancelled) setDocuments(data)
       })
@@ -35,7 +41,7 @@ export default function LibraryPage() {
     return () => {
       cancelled = true
     }
-  }, [reloadKey])
+  }, [course._id, reloadKey])
 
   function retry() {
     setError(null)
@@ -58,9 +64,10 @@ export default function LibraryPage() {
     setUploadError(null)
     setPendingName(file.name)
     try {
-      const doc = await uploadDocument(file)
+      const doc = await uploadDocument(file, course._id)
       // Newest first. The functional form uses the latest list, not a stale copy.
       setDocuments((previous) => [doc, ...previous])
+      reloadCourses()
     } catch (err) {
       setUploadError(err.message)
     } finally {
@@ -77,6 +84,7 @@ export default function LibraryPage() {
       if (err.code !== 'DOCUMENT_NOT_FOUND') throw err
     }
     setDocuments((previous) => previous.filter((doc) => doc._id !== id))
+    reloadCourses()
   }
 
   let content
@@ -100,15 +108,23 @@ export default function LibraryPage() {
   } else if (documents.length === 0 && !pendingName) {
     content = (
       <div className="state-box">
-        <h2>Aucun document pour le moment</h2>
-        <p>Importez un PDF pour commencer à lui poser des questions.</p>
+        <h2>Ajoutez le premier document de ce cours</h2>
+        <p>
+          Importez un PDF (20 Mo maximum) : vous pourrez ensuite le lire et
+          lui poser des questions, avec les pages en sources.
+        </p>
       </div>
     )
   } else {
     content = (
       <ul className="doc-list">
         {documents.map((doc) => (
-          <DocumentRow key={doc._id} doc={doc} onDelete={handleDelete} />
+          <DocumentRow
+            key={doc._id}
+            doc={doc}
+            courseId={course._id}
+            onDelete={handleDelete}
+          />
         ))}
       </ul>
     )
@@ -116,8 +132,8 @@ export default function LibraryPage() {
 
   return (
     <>
-      <div className="page-header">
-        <h1>Mes documents</h1>
+      <div className="page-header tab-header">
+        <h2 className="section-title">PDF du cours</h2>
         {documents !== null && (
           <>
             <button
@@ -126,6 +142,7 @@ export default function LibraryPage() {
               onClick={() => fileInputRef.current.click()}
               disabled={pendingName !== null}
             >
+              <Upload size={16} aria-hidden="true" />
               Importer un PDF
             </button>
             <input

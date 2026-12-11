@@ -1,44 +1,46 @@
-.app-header {
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  padding: var(--space-4) var(--space-6);
-}
+/* App-wide layout lives in components/AppShell.css.
+   This file keeps the page-level building blocks shared by several pages. */
 
-.app-wordmark {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  font-size: var(--text-lg);
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
   color: var(--color-primary);
   text-decoration: none;
 }
 
-.app-main {
-  max-width: 880px;
-  margin: 0 auto;
-  padding: var(--space-8) var(--space-6);
+.back-link:hover {
+  text-decoration: underline;
 }
 
-@media (max-width: 600px) {
-  .app-header {
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .app-main {
-    padding: var(--space-6) var(--space-4);
-  }
-}
-
-.app-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.app-user {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
+.page-subtitle {
+  margin-top: var(--space-1);
   color: var(--color-text-secondary);
+}
+
+.section-title {
+  font-size: var(--text-md);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+}
+
+/* Small coloured label for a course (uses --course set by courseStyle()) */
+.course-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--course);
+}
+
+.course-tag::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--course);
 }
