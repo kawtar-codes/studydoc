@@ -4,6 +4,7 @@ import session from 'express-session';
 import authRoutes from './routes/authRoutes.js';
 import courseRoutes from './routes/courseRoutes.js';
 import documentRoutes from './routes/documentRoutes.js';
+import noteRoutes from './routes/noteRoutes.js';
 import { requireAuth } from './middleware/requireAuth.js';
 
 const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -51,6 +52,7 @@ export function createApp({ sessionStore, sessionSecret, secureCookie = false })
   // Everything below needs a logged-in student.
   app.use('/api/courses', requireAuth, courseRoutes);
   app.use('/api/documents', requireAuth, documentRoutes);
+  app.use('/api/notes', requireAuth, noteRoutes);
 
   // 404: runs only if no route above matched
   app.use((req, res) => {
