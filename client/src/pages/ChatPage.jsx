@@ -1,8 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { getDocument } from '../api/documents.js'
-import { listMessages } from '../api/messages.js'
+import { askQuestion, listMessages } from '../api/messages.js'
+import ChatTurn from '../components/ChatTurn.jsx'
+import QuestionForm from '../components/QuestionForm.jsx'
+import { formatPages } from '../utils/format.js'
 import './ChatPage.css'
+
+// Errors meaning the document itself is gone: the whole page is replaced.
+const GONE_CODES = ['DOCUMENT_NOT_FOUND', 'INVALID_ID']
+// Errors meaning the document can no longer answer: reload it so the page
+// shows its new status (Express has already set it to "error").
+const NOT_READY_CODES = ['DOCUMENT_NOT_READY', 'INDEX_NOT_FOUND']
 
 export default function ChatPage() {
   const { id } = useParams() // the document id, read from the URL
@@ -10,8 +19,13 @@ export default function ChatPage() {
   // null = not loaded yet
   const [doc, setDoc] = useState(null)
   const [messages, setMessages] = useState(null) // [] = loaded, no question yet
-  const [error, setError] = useState(null)
+  const [error, setError] = useState(null) // page-level error (load failed)
   const [reloadKey, setReloadKey] = useState(0)
+
+  // Asking state
+  const [pendingQuestion, setPendingQuestion] = useState(null)
+  const [askError, setAskError] = useState(null) // message shown above the form
+  const endRef = useRef(null) // invisible element after the last turn
 
   useEffect(() => {
     let cancelled = false
@@ -33,18 +47,58 @@ export default function ChatPage() {
     }
   }, [id, reloadKey])
 
+  // Keep the newest turn (or the pending one) in view.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [messages, pendingQuestion])
+
   function retry() {
     setError(null)
     setDoc(null)
     setMessages(null)
+    setAskError(null)
     setReloadKey((key) => key + 1)
+  }
+
+  // Decides how the page reacts to a failed question.
+  async function reactToAskError(err) {
+    if (GONE_CODES.includes(err.code)) {
+      setError(err) // "Ce document n’existe plus"
+      return
+    }
+    if (NOT_READY_CODES.includes(err.code)) {
+      try {
+        setDoc(await getDocument(id)) // now "error": the notice replaces the form
+      } catch (reloadErr) {
+        setError(reloadErr)
+      }
+      return
+    }
+    // Temporary problems (AI unavailable, network...): the student can retry.
+    setAskError(err.message)
+  }
+
+  // Given to QuestionForm. Resolves true on success, false on failure.
+  async function handleAsk(question) {
+    setAskError(null)
+    setPendingQuestion(question)
+    try {
+      const message = await askQuestion(id, question)
+      // Functional form: append to the latest list, not a stale copy.
+      setMessages((previous) => [...previous, message])
+      return true
+    } catch (err) {
+      await reactToAskError(err)
+      return false
+    } finally {
+      setPendingQuestion(null)
+    }
   }
 
   let content
 
   if (error) {
-    const gone = error.code === 'DOCUMENT_NOT_FOUND' || error.code === 'INVALID_ID'
-    content = gone ? (
+    content = GONE_CODES.includes(error.code) ? (
       <div className="state-box" role="alert">
         <h2>Ce document n’existe plus</h2>
         <p>Il a peut-être été supprimé.</p>
@@ -69,10 +123,22 @@ export default function ChatPage() {
     )
   } else {
     const ready = doc.status === 'ready'
+    const meta = [
+      formatPages(doc.nbPages),
+      messages.length > 0
+        ? `${messages.length} question${messages.length > 1 ? 's' : ''}`
+        : null,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+
     content = (
       <>
-        <div className="page-header">
-          <h1 className="chat-title">{doc.originalName}</h1>
+        <div className="page-header chat-header">
+          <div>
+            <h1 className="chat-title">{doc.originalName}</h1>
+            {meta && <p className="chat-meta">{meta}</p>}
+          </div>
         </div>
 
         {doc.status === 'error' && (
@@ -87,21 +153,50 @@ export default function ChatPage() {
           </div>
         )}
 
-        {messages.length > 0 ? (
+        {messages.length > 0 || pendingQuestion ? (
           <ol className="chat-log">
             {messages.map((message) => (
-              <li key={message._id} className="chat-turn">
-                <p className="chat-question">{message.question}</p>
-                <p className="chat-answer">{message.answer}</p>
-              </li>
+              <ChatTurn
+                key={message._id}
+                question={message.question}
+                message={message}
+              />
             ))}
+            {pendingQuestion && <ChatTurn question={pendingQuestion} />}
           </ol>
         ) : (
           ready && (
             <div className="state-box">
-              <p>Aucune question pour le moment.</p>
+              <h2>Posez votre première question</h2>
+              <p>
+                Les réponses viennent uniquement de ce document, avec les pages
+                utilisées comme sources.
+              </p>
+              <p>Exemple : « Quels sont les points principaux du chapitre 1 ? »</p>
             </div>
           )
+        )}
+        <div ref={endRef} />
+
+        {ready && (
+          <div className="chat-composer">
+            {askError && (
+              <div className="inline-error" role="alert">
+                <span>{askError}</span>
+                <button
+                  type="button"
+                  aria-label="Fermer ce message"
+                  onClick={() => setAskError(null)}
+                >
+                  Fermer
+                </button>
+              </div>
+            )}
+            <QuestionForm
+              onSubmit={handleAsk}
+              disabled={pendingQuestion !== null}
+            />
+          </div>
         )}
       </>
     )
