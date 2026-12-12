@@ -4,6 +4,7 @@ import session from 'express-session';
 import authRoutes from './routes/authRoutes.js';
 import cardRoutes from './routes/cardRoutes.js';
 import courseRoutes from './routes/courseRoutes.js';
+import dashboardRoutes from './routes/dashboardRoutes.js';
 import documentRoutes from './routes/documentRoutes.js';
 import noteRoutes from './routes/noteRoutes.js';
 import { requireAuth } from './middleware/requireAuth.js';
@@ -55,6 +56,7 @@ export function createApp({ sessionStore, sessionSecret, secureCookie = false })
   app.use('/api/documents', requireAuth, documentRoutes);
   app.use('/api/notes', requireAuth, noteRoutes);
   app.use('/api/cards', requireAuth, cardRoutes);
+  app.use('/api/dashboard', requireAuth, dashboardRoutes);
 
   // 404: runs only if no route above matched
   app.use((req, res) => {

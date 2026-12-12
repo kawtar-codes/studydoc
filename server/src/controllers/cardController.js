@@ -1,9 +1,9 @@
 import mongoose from 'mongoose';
 import Card from '../models/Card.js';
-import Course from '../models/Course.js';
 import { findOwnCourse } from './courseController.js';
 import { readSourceLink } from '../services/sourceLink.js';
-import { schedule, compareForSession, MASTERED_FROM_BOX, BOX_COUNT } from '../services/leitner.js';
+import { schedule, compareForSession } from '../services/leitner.js';
+import { computeCardStats } from '../services/cardStats.js';
 import { httpError } from '../utils/httpError.js';
 
 const withDocumentName = (query) => query.populate('document', 'originalName');
@@ -20,7 +20,7 @@ async function findOwnCard(id, userId) {
 // "Due" means due before the end of the student's own day. The browser
 // sends that instant (?before=ISO date) because only it knows the
 // student's time zone. Without it: now.
-function readBefore(value) {
+export function readBefore(value) {
   if (value === undefined) return new Date();
   const date = new Date(value);
   if (typeof value !== 'string' || Number.isNaN(date.getTime())) {
@@ -65,51 +65,9 @@ export async function listCards(req, res) {
   res.json(await withDocumentName(Card.find(filter).select(LIST_FIELDS).sort({ createdAt: -1 })));
 }
 
-// GET /api/cards/stats?before=ISO
-// One aggregation over all the student's cards, grouped by course:
-// total, due today, mastered (box ≥ 4), and how many cards in each box.
+// GET /api/cards/stats?before=ISO   (computation: services/cardStats.js)
 export async function cardStats(req, res) {
-  const before = readBefore(req.query.before);
-  const owner = new mongoose.Types.ObjectId(req.userId);
-  const rows = await Card.aggregate([
-    { $match: { owner } },
-    {
-      $group: {
-        _id: '$course',
-        total: { $sum: 1 },
-        due: { $sum: { $cond: [{ $lte: ['$dueAt', before] }, 1, 0] } },
-        mastered: { $sum: { $cond: [{ $gte: ['$box', MASTERED_FROM_BOX] }, 1, 0] } },
-        boxes: { $push: '$box' },
-        nextDueAt: { $min: '$dueAt' },
-      },
-    },
-  ]);
-
-  // Only courses that still exist (and belong to the student)
-  const courses = await Course.find({ owner }).select('_id');
-  const known = new Set(courses.map((c) => String(c._id)));
-
-  const byCourse = rows
-    .filter((row) => known.has(String(row._id)))
-    .map((row) => {
-      const perBox = Array(BOX_COUNT).fill(0);
-      for (const box of row.boxes) perBox[box - 1] += 1;
-      return {
-        course: row._id,
-        total: row.total,
-        due: row.due,
-        mastered: row.mastered,
-        perBox,
-        nextDueAt: row.nextDueAt,
-      };
-    });
-  const sum = (key) => byCourse.reduce((n, row) => n + row[key], 0);
-  res.json({
-    total: sum('total'),
-    due: sum('due'),
-    mastered: sum('mastered'),
-    byCourse,
-  });
+  res.json(await computeCardStats(req.userId, readBefore(req.query.before)));
 }
 
 // POST /api/cards   { courseId, front, back, documentId?, page?, messageId? }
