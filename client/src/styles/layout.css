@@ -44,3 +44,12 @@
   border-radius: 50%;
   background: var(--course);
 }
+
+/* Header row of a course tab: title on the left, main action on the right */
+.tab-header {
+  margin-bottom: var(--space-4);
+}
+
+.tab-header .section-title {
+  margin: 0;
+}

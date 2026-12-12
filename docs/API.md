@@ -174,6 +174,32 @@ Messages (`[]` if nobody asked anything yet). Works for any document status,
 including `error`, so old conversations stay readable.
 Errors: `INVALID_ID` 400, `DOCUMENT_NOT_FOUND` 404.
 
+### Notes
+
+A note belongs to a course and may point back to a document, a page and the
+question it came from. `body` is Markdown (≤ 20 000 characters), shown with
+react-markdown (raw HTML is never rendered).
+
+```json
+{ "_id": "…", "owner": "…", "course": "…",
+  "document": { "_id": "…", "originalName": "chap2.pdf" }, "page": 14,
+  "sourceMessage": "…", "title": "Isotherme", "body": "La température…",
+  "createdAt": "…", "updatedAt": "…" }
+```
+
+- `GET /notes?course=<id>` → the course's notes, most recently edited first.
+- `POST /notes` body `{ courseId, title, body?, documentId?, page?, messageId? }` → `201`.
+  The document must be in the same course, the page within its `nbPages`,
+  the message about that document.
+- `GET /notes/:id`, `PATCH /notes/:id` (`title?`, `body?`), `DELETE /notes/:id` → `204`.
+
+Deleting a document keeps its notes but clears `document`, `page` and
+`sourceMessage`. Deleting a course deletes its notes.
+
+Errors: `INVALID_ID` 400, `NOTE_NOT_FOUND` 404, `TITLE_REQUIRED` 400,
+`INVALID_PAGE` 400, `MESSAGE_NOT_FOUND` 404, `DOCUMENT_NOT_FOUND` 404,
+`COURSE_NOT_FOUND` 404, `VALIDATION_ERROR` 400 (title over 160 or body over 20 000 characters).
+
 ## Error codes
 
 | Code | HTTP | Meaning | Suggested UI reaction |

@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import { getDocument } from '../api/documents.js'
 import { askQuestion, listMessages } from '../api/messages.js'
 import { useCourses } from '../courses/useCourses.js'
+import AnswerActions from '../components/AnswerActions.jsx'
 import ChatTurn from '../components/ChatTurn.jsx'
 import PdfViewer from '../components/PdfViewer.jsx'
 import QuestionForm from '../components/QuestionForm.jsx'
@@ -26,7 +27,7 @@ function initialPage() {
 
 // The study view: the PDF on the left, questions and answers on the right.
 // Every page reference in an answer opens the PDF at that page.
-export default function StudyPage({ renderAnswerActions }) {
+export default function StudyPage() {
   const { courseId, docId: id } = useParams()
   const { courses } = useCourses()
   const course = courses?.find((c) => c._id === courseId)
@@ -247,7 +248,12 @@ export default function StudyPage({ renderAnswerActions }) {
                     question={message.question}
                     message={message}
                     onOpenPage={openPage}
-                    actions={renderAnswerActions?.({ message, doc, courseId })}
+                    actions={
+                      // A refusal has nothing worth keeping
+                      !message.refused && (
+                        <AnswerActions message={message} doc={doc} courseId={courseId} />
+                      )
+                    }
                   />
                 ))}
                 {pendingQuestion && <ChatTurn question={pendingQuestion} />}

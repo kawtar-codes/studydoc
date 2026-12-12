@@ -8,6 +8,8 @@ import RegisterPage from './pages/RegisterPage.jsx'
 import TodayPage from './pages/TodayPage.jsx'
 import CourseLayout from './pages/CourseLayout.jsx'
 import CourseDocumentsTab from './pages/CourseDocumentsTab.jsx'
+import CourseNotesTab from './pages/CourseNotesTab.jsx'
+import NoteEditorPage from './pages/NoteEditorPage.jsx'
 import StudyPage from './pages/StudyPage.jsx'
 import DocumentRedirect from './pages/DocumentRedirect.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
@@ -32,7 +34,9 @@ export default function App() {
           <Route index element={<TodayPage />} />
           <Route path="courses/:courseId" element={<CourseLayout />}>
             <Route index element={<CourseDocumentsTab />} />
+            <Route path="notes" element={<CourseNotesTab />} />
           </Route>
+          <Route path="courses/:courseId/notes/:noteId" element={<NoteEditorPage />} />
           <Route path="courses/:courseId/documents/:docId" element={<StudyPage />} />
           <Route path="documents/:id" element={<DocumentRedirect />} />
           <Route path="*" element={<NotFoundPage />} />

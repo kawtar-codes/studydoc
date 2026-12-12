@@ -157,3 +157,14 @@
     gap: var(--space-1);
   }
 }
+
+.action-done {
+  align-self: center;
+  font-size: var(--text-sm);
+  color: var(--color-success);
+}
+
+.action-error {
+  font-size: var(--text-sm);
+  color: var(--color-error);
+}
