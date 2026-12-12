@@ -2,6 +2,7 @@ import express from 'express';
 import mongoose from 'mongoose';
 import session from 'express-session';
 import authRoutes from './routes/authRoutes.js';
+import cardRoutes from './routes/cardRoutes.js';
 import courseRoutes from './routes/courseRoutes.js';
 import documentRoutes from './routes/documentRoutes.js';
 import noteRoutes from './routes/noteRoutes.js';
@@ -53,6 +54,7 @@ export function createApp({ sessionStore, sessionSecret, secureCookie = false })
   app.use('/api/courses', requireAuth, courseRoutes);
   app.use('/api/documents', requireAuth, documentRoutes);
   app.use('/api/notes', requireAuth, noteRoutes);
+  app.use('/api/cards', requireAuth, cardRoutes);
 
   // 404: runs only if no route above matched
   app.use((req, res) => {

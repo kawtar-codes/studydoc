@@ -200,6 +200,37 @@ Errors: `INVALID_ID` 400, `NOTE_NOT_FOUND` 404, `TITLE_REQUIRED` 400,
 `INVALID_PAGE` 400, `MESSAGE_NOT_FOUND` 404, `DOCUMENT_NOT_FOUND` 404,
 `COURSE_NOT_FOUND` 404, `VALIDATION_ERROR` 400 (title over 160 or body over 20 000 characters).
 
+### Revision cards (spaced repetition)
+
+A card has a `front` (question, ≤ 500) and a `back` (answer, ≤ 5000), an
+optional source like notes, and its **Leitner** state: `box` 1–5, `dueAt`,
+`lapses` (times missed). Rule (`server/src/services/leitner.js`):
+"known" → one box up (max 5), "missed" → box 1. A card comes back after
+1, 2, 4, 8 or 16 days depending on its new box. New cards are due at once.
+Box 4 or 5 counts as *mastered*.
+
+"Due today" depends on the student's time zone, so the browser sends the end
+of its local day as `before` (ISO date). Without it the server uses now.
+
+- `GET /cards?course=<id>` → the course's cards, newest first (no review history).
+- `GET /cards?due=1&before=<ISO>[&course=<id>]` → due cards, session order
+  (lowest box first, then oldest `dueAt`).
+- `GET /cards/stats?before=<ISO>` → `{ total, due, mastered, byCourse: [{ course,
+  total, due, mastered, perBox: [n1..n5], nextDueAt }] }` (one aggregation).
+- `POST /cards` body `{ courseId, front, back, documentId?, page?, messageId? }` → `201`.
+- `GET /cards/:id` (with `reviews`), `PATCH /cards/:id` (`front?`, `back?`;
+  the schedule is not touched), `DELETE /cards/:id` → `204`.
+- `POST /cards/:id/review` body `{ "known": true | false }` → the card with
+  its new `box` and `dueAt`. The answer is appended to `reviews`
+  (`{ at, known, fromBox, toBox }`).
+
+Deleting a document keeps its cards without the link; deleting a course
+deletes its cards.
+
+Errors: `INVALID_ID` 400, `CARD_NOT_FOUND` 404, `FRONT_REQUIRED` 400,
+`BACK_REQUIRED` 400, `KNOWN_REQUIRED` 400, `COURSE_REQUIRED` 400,
+`INVALID_DATE` 400, plus the source-link errors of notes.
+
 ## Error codes
 
 | Code | HTTP | Meaning | Suggested UI reaction |

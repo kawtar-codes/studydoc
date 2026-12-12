@@ -25,3 +25,16 @@ export function noteFromAnswer(message, documentId, courseId) {
     messageId: message._id,
   }
 }
+
+// A revision card made from an answer: the question on the front, the
+// answer on the back (page markers become "(p. 3)").
+export function cardFromAnswer(message, documentId, courseId) {
+  return {
+    courseId,
+    front: shorten(message.question.replace(/\s+/g, ' ').trim(), 500),
+    back: message.answer.replace(/\[Page\s+(\d+)\]/g, '(p. $1)'),
+    documentId,
+    page: mainPage(message),
+    messageId: message._id,
+  }
+}
