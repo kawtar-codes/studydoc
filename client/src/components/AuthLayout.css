@@ -1,0 +1,39 @@
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-4);
+  grid-template-columns: minmax(0, 400px);
+}
+
+.auth-wordmark {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: var(--text-xl);
+  color: var(--color-primary);
+}
+
+.auth-pitch {
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.auth-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8) var(--space-6);
+}
+
+.auth-card h1 {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-6);
+}
+
+.auth-switch {
+  margin-top: var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  text-align: center;
+}

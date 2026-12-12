@@ -12,6 +12,14 @@ const sourceSchema = new mongoose.Schema(
 
 const messageSchema = new mongoose.Schema(
   {
+    // Same owner as the document. Stored here too so per-student statistics
+    // (questions this week, last question) need no join.
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
     documentId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Document',

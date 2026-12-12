@@ -20,6 +20,10 @@ services:
 
   mongo:
     image: mongo:8
+    # Reachable from this machine only (127.0.0.1), for the API tests and
+    # tools like MongoDB Compass. Other containers use the name "mongo".
+    ports:
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo_data:/data/db
     healthcheck:

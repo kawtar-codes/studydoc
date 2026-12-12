@@ -10,6 +10,14 @@ export class ApiError extends Error {
   }
 }
 
+// Called when Express answers 401 AUTH_REQUIRED (session expired or logged
+// out in another tab). AuthProvider registers a function that clears the user,
+// which sends the student back to the login page.
+let onUnauthorized = null
+export function setUnauthorizedHandler(handler) {
+  onUnauthorized = handler
+}
+
 export async function request(path, { method = 'GET', json, formData } = {}) {
   const options = { method, headers: {} }
 
@@ -43,6 +51,7 @@ export async function request(path, { method = 'GET', json, formData } = {}) {
 
   if (!response.ok) {
     if (data && typeof data.error === 'string') {
+      if (data.code === 'AUTH_REQUIRED' && onUnauthorized) onUnauthorized()
       throw new ApiError(response.status, data.code ?? 'UNKNOWN_ERROR', data.error)
     }
     // No { error } body: something between the browser and Express failed
