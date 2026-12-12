@@ -4,6 +4,7 @@ import {
   getDocument,
   uploadDocument,
   deleteDocument,
+  getDocumentFile,
 } from '../controllers/documentController.js';
 import {
   askInDocument,
@@ -16,6 +17,7 @@ const router = Router();
 router.get('/', listDocuments);
 router.post('/', uploadPdf, uploadDocument);
 router.get('/:id', getDocument);
+router.get('/:id/file', getDocumentFile);
 router.delete('/:id', deleteDocument);
 
 // Chat: a message belongs to a document

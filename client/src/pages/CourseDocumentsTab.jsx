@@ -11,6 +11,8 @@ import { useCourses } from '../courses/useCourses.js'
 import { validatePdf } from '../utils/validatePdf.js'
 import './CourseDocumentsTab.css'
 
+const POLL_MS = 3000
+
 // The "Documents" tab of a course: its PDFs, upload and delete.
 export default function CourseDocumentsTab() {
   const { course } = useOutletContext() // given by CourseLayout
@@ -42,6 +44,19 @@ export default function CourseDocumentsTab() {
       cancelled = true
     }
   }, [course._id, reloadKey])
+
+  // Indexing runs in the background on the server: while a document is
+  // "indexing", re-read the list every few seconds to see it become ready.
+  const anyIndexing = documents?.some((doc) => doc.status === 'indexing') ?? false
+  useEffect(() => {
+    if (!anyIndexing) return
+    const timer = setInterval(() => {
+      listDocuments(course._id)
+        .then(setDocuments)
+        .catch(() => {}) // a missed check is retried at the next tick
+    }, POLL_MS)
+    return () => clearInterval(timer)
+  }, [anyIndexing, course._id])
 
   function retry() {
     setError(null)
@@ -170,7 +185,7 @@ export default function CourseDocumentsTab() {
       )}
       {pendingName && (
         <div className="pending-row" role="status">
-          Indexation en cours : {pendingName}…
+          Envoi de {pendingName}…
         </div>
       )}
 

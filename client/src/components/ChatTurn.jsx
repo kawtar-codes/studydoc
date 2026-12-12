@@ -1,24 +1,35 @@
+import { splitPageMarkers } from '../utils/pageMarkers.js'
 import './ChatTurn.css'
 
-// Splits "… tolérées [Page 12]. Au-delà …" into text and page markers,
-// so markers can be styled. The capture group keeps the markers in the result.
-const PAGE_MARKER = /(\[Page\s+\d+\])/g
+// A page reference the student can click to open the PDF at that page.
+// Without onOpenPage (no viewer on screen) it is plain text.
+export function PageChip({ page, onOpenPage, children }) {
+  if (!onOpenPage) return <span className="page-ref">{children ?? `p. ${page}`}</span>
+  return (
+    <button
+      type="button"
+      className="page-ref page-ref--link"
+      onClick={() => onOpenPage(page)}
+      aria-label={`Ouvrir la page ${page} du PDF`}
+    >
+      {children ?? `p. ${page}`}
+    </button>
+  )
+}
 
-function AnswerText({ text }) {
-  return text.split(PAGE_MARKER).map((part, index) =>
-    // Odd indexes are the captured markers.
-    index % 2 === 1 ? (
-      <span key={index} className="page-ref">
-        {part.slice(1, -1)}
-      </span>
+function AnswerText({ text, onOpenPage }) {
+  return splitPageMarkers(text).map((part, index) =>
+    part.page ? (
+      <PageChip key={index} page={part.page} onOpenPage={onOpenPage} />
     ) : (
-      part
+      part.text
     ),
   )
 }
 
 // One question and its answer. Without `message`, shows the pending answer.
-export default function ChatTurn({ question, message }) {
+// `actions`: extra buttons under an answer (save as note, make a card).
+export default function ChatTurn({ question, message, onOpenPage, actions }) {
   const pending = !message
 
   return (
@@ -27,6 +38,7 @@ export default function ChatTurn({ question, message }) {
 
       {pending ? (
         <p className="bubble bubble--answer bubble--pending" role="status">
+          <span className="pending-dots" aria-hidden="true" />
           Recherche dans le document…
         </p>
       ) : (
@@ -37,7 +49,7 @@ export default function ChatTurn({ question, message }) {
             <p className="answer-label">Information introuvable</p>
           )}
           <p className="answer-text">
-            <AnswerText text={message.answer} />
+            <AnswerText text={message.answer} onOpenPage={onOpenPage} />
           </p>
 
           {message.sources.length > 0 && (
@@ -46,13 +58,17 @@ export default function ChatTurn({ question, message }) {
               <ul className="sources-list">
                 {message.sources.map((source, index) => (
                   <li key={index} className="source">
-                    <span className="source-page">Page&nbsp;{source.page}</span>
+                    <PageChip page={source.page} onOpenPage={onOpenPage}>
+                      Page&nbsp;{source.page}
+                    </PageChip>
                     <span className="source-text">{source.text}</span>
                   </li>
                 ))}
               </ul>
             </div>
           )}
+
+          {actions && <div className="answer-actions">{actions}</div>}
         </div>
       )}
     </li>

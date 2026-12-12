@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { NavLink, Outlet, useMatch, useNavigate } from 'react-router'
 import { LogOut, Menu, Plus, Sun, X } from 'lucide-react'
 import { useAuth } from '../auth/useAuth.js'
 import { useCourses } from '../courses/useCourses.js'
@@ -16,6 +16,8 @@ export default function AppShell() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [creating, setCreating] = useState(false)
+  // The study view uses the whole width and height: no page padding
+  const fullBleed = useMatch('/courses/:courseId/documents/:docId') !== null
 
   // On phones, following any link in the drawer closes it
   function closeMenuOnLink(event) {
@@ -109,7 +111,7 @@ export default function AppShell() {
         </div>
       </nav>
 
-      <main className="shell-main">
+      <main className={`shell-main${fullBleed ? ' shell-main--full' : ''}`}>
         <Outlet />
       </main>
 

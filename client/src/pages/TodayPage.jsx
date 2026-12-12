@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Plus } from 'lucide-react'
 import { useAuth } from '../auth/useAuth.js'
 import { useCourses } from '../courses/useCourses.js'
@@ -18,6 +18,7 @@ export default function TodayPage() {
   const { user } = useAuth()
   const { courses, error } = useCourses()
   const [creating, setCreating] = useState(false)
+  const navigate = useNavigate()
   const [today] = useState(() => new Date()) // read once, not on every render
 
   let content
@@ -86,7 +87,11 @@ export default function TodayPage() {
         <h1>Bonjour {user.name}</h1>
       </header>
       {content}
-      <CourseDialog open={creating} onClose={() => setCreating(false)} />
+      <CourseDialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        onSaved={(course) => navigate(`/courses/${course._id}`)}
+      />
     </div>
   )
 }

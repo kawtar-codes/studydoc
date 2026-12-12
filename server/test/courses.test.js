@@ -29,7 +29,7 @@ test('create validates name, colour and exam date', async () => {
 });
 
 test('list is alphabetical with French rules and counts documents', async () => {
-  await sara.upload('chap1.pdf');
+  await sara.uploadIndexed('chap1.pdf');
   const r = await sara.get('/courses');
   assert.deepEqual(r.body.map((c) => c.name), ['Électronique', 'Thermodynamique']);
   assert.equal(r.body.find((c) => c.name === 'Thermodynamique').documentCount, 1);
@@ -54,7 +54,7 @@ test('documents need one of the student’s own courses', async () => {
 
 test('documents can be filtered by course', async () => {
   const other = (await sara.post('/courses', { name: 'Maths' })).body;
-  await sara.upload('algebre.pdf', other._id);
+  await sara.uploadIndexed('algebre.pdf', other._id);
   const r = await sara.get(`/documents?course=${other._id}`);
   assert.deepEqual(r.body.map((d) => d.originalName), ['algebre.pdf']);
   assert.equal((await sara.get('/documents?course=abc')).status, 400);
@@ -70,7 +70,7 @@ test("another student's course is invisible", async () => {
 
 test('deleting a course deletes its documents, files and messages', async () => {
   const course = (await sara.post('/courses', { name: 'À supprimer' })).body;
-  const doc = (await sara.upload('a.pdf', course._id)).body;
+  const doc = (await sara.uploadIndexed('a.pdf', course._id)).body;
   await sara.post(`/documents/${doc._id}/messages`, { question: 'Bonjour ?' });
   const before = await filesOnDisk();
 
