@@ -1,41 +1,12 @@
-import express from 'express';
 import mongoose from 'mongoose';
+import { MongoStore } from 'connect-mongo';
 import { connectDB } from './config/db.js';
-import documentRoutes from './routes/documentRoutes.js';
+import { createApp } from './app.js';
 import { failInterruptedIndexing } from './services/recovery.js';
 
-const app = express();
 const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI;
-
-app.disable('x-powered-by');
-app.use(express.json());
-
-app.get('/api/health', (req, res) => {
-  const dbConnected = mongoose.connection.readyState === 1;
-  res.json({ status: 'ok', db: dbConnected ? 'connected' : 'disconnected' });
-});
-
-app.use('/api/documents', documentRoutes);
-
-// 404: runs only if no route above matched
-app.use((req, res) => {
-  res.status(404).json({ error: 'Not found', code: 'NOT_FOUND' });
-});
-
-// Error handler: Express recognizes it by its 4 parameters
-app.use((err, req, res, next) => {
-  const status = err.status || (err.name === 'ValidationError' ? 400 : 500);
-  if (status >= 500) console.error(err);
-
-  // 4xx messages are safe to show. A 5xx message is hidden unless the code
-  // that created the error marked it with `expose = true`.
-  const expose = status < 500 || err.expose === true;
-
-  const body = { error: expose ? err.message : 'Internal server error' };
-  if (expose && typeof err.code === 'string') body.code = err.code;
-  res.status(status).json(body);
-});
+const SESSION_SECRET = process.env.SESSION_SECRET;
 
 let server;
 
@@ -44,8 +15,25 @@ async function start() {
     console.error('MONGO_URI is not set');
     process.exit(1);
   }
+  if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
+    console.error('SESSION_SECRET is not set or shorter than 32 characters');
+    process.exit(1);
+  }
   await connectDB(MONGO_URI);
   await failInterruptedIndexing(); // before listen(): no request can arrive yet
+
+  // Sessions live in MongoDB (collection "sessions"), so a server restart
+  // does not log everybody out. It reuses Mongoose's connection.
+  const sessionStore = MongoStore.create({
+    client: mongoose.connection.getClient(),
+    ttl: 7 * 24 * 60 * 60, // seconds, same as the cookie
+  });
+
+  const app = createApp({
+    sessionStore,
+    sessionSecret: SESSION_SECRET,
+    secureCookie: process.env.COOKIE_SECURE === 'true',
+  });
   server = app.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}`);
   });

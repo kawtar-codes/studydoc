@@ -8,3 +8,11 @@
   margin-bottom: var(--space-4);
   font-size: var(--text-sm);
 }
+
+.tab-header {
+  margin-bottom: var(--space-4);
+}
+
+.tab-header .section-title {
+  margin: 0;
+}

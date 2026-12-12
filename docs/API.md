@@ -12,16 +12,77 @@ All bodies are JSON, except the upload (multipart). Every error has the same sha
 - Show `error` to the student. Test `code` in your logic, never the text.
 - An unexpected server failure returns `500 { "error": "Internal server error" }` with **no** `code`.
 
+## Authentication
+
+Every route except `/health` and `/auth/register`, `/auth/login`,
+`/auth/logout` needs a logged-in student. Login sets an **httpOnly session
+cookie** (`studydoc.sid`, 7 days, renewed on each request). The browser sends
+it automatically because React and Express share one origin (Vite proxy in
+development, nginx in Docker): the client code never handles a token.
+
+Without a valid session every private route answers `401 AUTH_REQUIRED`.
+A student only ever sees their own data: someone else's document answers
+`404 DOCUMENT_NOT_FOUND`, exactly like a missing one.
+
+### POST /auth/register
+Body `{ "name", "email", "password" }`. Password 8 to 72 characters.
+E-mail is stored lowercase. `201` → the User (never the password hash), and
+the student is logged in.
+
+```json
+{ "_id": "6b1c75dcf7c9f57f6eaf405e", "name": "Sara", "email": "sara@univ.fr",
+  "createdAt": "…", "updatedAt": "…" }
+```
+
+Errors: `NAME_REQUIRED` 400, `INVALID_EMAIL` 400, `WEAK_PASSWORD` 400,
+`PASSWORD_TOO_LONG` 400, `EMAIL_TAKEN` 409, `TOO_MANY_ATTEMPTS` 429.
+
+### POST /auth/login
+Body `{ "email", "password" }`. `200` → the User.
+Errors: `INVALID_CREDENTIALS` 401 (same answer for an unknown e-mail and a
+wrong password), `TOO_MANY_ATTEMPTS` 429 (10 failed attempts per IP per 15 min).
+
+### POST /auth/logout
+`204`. Destroys the session.
+
+### GET /auth/me
+`200` → the logged-in User, or `401 AUTH_REQUIRED`. React calls it on start.
+
 ## Endpoints
 
 ### GET /health
 `200` → `{ "status": "ok", "db": "connected" }`
 
+### Courses
+
+A course groups documents (and, later, notes and cards). Course JSON:
+
+```json
+{ "_id": "…", "owner": "…", "name": "Thermodynamique", "color": "teal",
+  "examDate": "2027-01-20T00:00:00.000Z", "documentCount": 3,
+  "createdAt": "…", "updatedAt": "…" }
+```
+
+`color` is one of `indigo teal sage ochre terracotta plum rose slate`
+(default `indigo`). `examDate` is `null` or a day at midnight UTC.
+
+- `GET /courses` → the student's courses, alphabetical (French collation).
+- `POST /courses` body `{ name, color?, examDate?: "AAAA-MM-JJ" | null }` → `201`.
+- `GET /courses/:id` → one course.
+- `PATCH /courses/:id` body: any of `name`, `color`, `examDate` (`null` clears it).
+- `DELETE /courses/:id` → `204`. Deletes the course **and everything in it**:
+  each document goes through the normal document delete (RAG index, file,
+  messages), then the notes and cards of the course.
+
+Errors: `INVALID_COURSE_ID` 400, `COURSE_NOT_FOUND` 404, `NAME_REQUIRED` 400,
+`INVALID_COLOR` 400, `INVALID_DATE` 400, `VALIDATION_ERROR` 400 (name over 80 characters).
+
 ### GET /documents
-All documents, newest first. `200` → array of Documents.
+The student's documents, newest first. `?course=<id>` keeps only one course's. `200` → array of Documents.
 
 ### POST /documents
-Upload a PDF. `multipart/form-data`, field name **`file`**. PDF only, 20 MB max.
+Upload a PDF. `multipart/form-data` with two fields: **`courseId`** (one of
+the student's courses) and **`file`**. PDF only, 20 MB max.
 Waits for indexing: can take up to 120 s. Show a loading state.
 
 `201` → the final Document. **Check `status`**: indexing failures are not HTTP errors.
@@ -29,8 +90,9 @@ Waits for indexing: can take up to 120 s. Show a loading state.
 ```json
 {
   "_id": "6b129a331da9fc41a8480969",
+  "owner": "6b1c75dcf7c9f57f6eaf405e",
+  "course": "6b1c7a01f7c9f57f6eaf4071",
   "originalName": "cours.pdf",
-  "storedName": "6bf9682c-7b93-47d5-9892-7dac4139bd61.pdf",
   "size": 482113,
   "mimeType": "application/pdf",
   "status": "ready",
@@ -46,7 +108,8 @@ If indexing failed: `"status": "error"` and an `errorMessage` to display
 student deletes the document and uploads it again.
 
 Errors: `INVALID_FILE_TYPE` 400, `FILE_TOO_LARGE` 413, `INVALID_UPLOAD` 400,
-`NO_FILE` 400, `INVALID_FILE_CONTENT` 400.
+`NO_FILE` 400, `INVALID_FILE_CONTENT` 400, `INVALID_COURSE_ID` 400,
+`COURSE_NOT_FOUND` 404.
 
 ### GET /documents/:id
 `200` → one Document. Errors: `INVALID_ID` 400, `DOCUMENT_NOT_FOUND` 404.
@@ -71,6 +134,7 @@ The question is trimmed; 1 to 1000 characters. The document must have
 ```json
 {
   "_id": "6b129a561da9fc41a848096a",
+  "owner": "6b1c75dcf7c9f57f6eaf405e",
   "documentId": "6b129a331da9fc41a8480969",
   "question": "Quelle est la date limite ?",
   "answer": "Selon le document, la date limite est le 15 janvier [Page 3].",
@@ -106,6 +170,12 @@ Errors: `INVALID_ID` 400, `DOCUMENT_NOT_FOUND` 404.
 | `INVALID_ID` | 400 | Malformed document id | Go back to the list |
 | `DOCUMENT_NOT_FOUND` | 404 | Document does not exist (maybe deleted) | Go back to the list, refresh |
 | `NOT_FOUND` | 404 | Unknown API route | Programming bug |
+| `AUTH_REQUIRED` | 401 | No session, or it expired | Go to the login page |
+| `INVALID_CREDENTIALS` | 401 | Wrong e-mail or password | Show the message |
+| `EMAIL_TAKEN` | 409 | Account already exists | Suggest logging in |
+| `TOO_MANY_ATTEMPTS` | 429 | Too many failed logins | Wait a few minutes |
+| `INVALID_JSON` | 400 | Body is not valid JSON | Programming bug |
+| `VALIDATION_ERROR` | 400 | A field failed the model's validation | Show the message |
 | `INVALID_FILE_TYPE` | 400 | Not declared as a PDF | Tell the student to pick a PDF |
 | `INVALID_FILE_CONTENT` | 400 | Claims to be a PDF but is not | Same |
 | `FILE_TOO_LARGE` | 413 | Over 20 MB | Show the 20 MB limit |
@@ -128,11 +198,18 @@ Errors: `INVALID_ID` 400, `DOCUMENT_NOT_FOUND` 404.
 
 ## Testing
 
+The API tests start Express and the mock RAG service themselves and use
+a separate database (`studydoc_test`, dropped at each run). They only need
+a MongoDB on `localhost:27017`:
+
 ```
-docker compose up -d
-bash scripts/test-part2.sh   # upload, indexing, delete
-bash scripts/test-part3.sh   # chat, history, errors
+docker compose up -d mongo      # or any local MongoDB
+cd server && npm test
 ```
+
+`MONGO_URI_TEST` overrides the database address. They replace the old
+`scripts/test-part2.sh` and `test-part3.sh`, with the same checks plus
+accounts and ownership.
 
 The mock RAG service (`mock-rag/`) reacts to trigger words: `mock-refuse`,
 `mock-llm-down`, `mock-fail` in a question; `mock-scanned`, `mock-fail`,

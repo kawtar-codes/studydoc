@@ -1,17 +1,18 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import mongoose from 'mongoose';
 import Document from '../models/Document.js';
-import Message from '../models/Message.js';
-import { UPLOADS_DIR } from '../middleware/upload.js';
 import { indexDocument, deleteIndex, RagError } from '../services/ragClient.js';
+import { removeDocument, removeFile } from '../services/documentRemoval.js';
+import { findOwnCourse } from './courseController.js';
 import { httpError } from '../utils/httpError.js';
 
-async function findOr404(id) {
+// Finds one of the student's own documents. Someone else's document answers
+// 404 exactly like a missing one: its existence is not revealed.
+export async function findOwnDocument(id, userId) {
   if (!mongoose.isValidObjectId(id)) {
     throw httpError(400, 'Identifiant de document invalide.', 'INVALID_ID');
   }
-  const doc = await Document.findById(id);
+  const doc = await Document.findOne({ _id: id, owner: userId });
   if (!doc) throw httpError(404, 'Document introuvable.', 'DOCUMENT_NOT_FOUND');
   return doc;
 }
@@ -27,9 +28,6 @@ async function isPdf(filePath) {
     await handle.close();
   }
 }
-
-const removeFile = (storedName) =>
-  fs.rm(path.join(UPLOADS_DIR, storedName), { force: true });
 
 // RAG errors after which no index can exist on the RAG side
 const NO_INDEX_LEFT = ['INVALID_FILE', 'EMPTY_PDF', 'ALREADY_INDEXED'];
@@ -64,13 +62,22 @@ async function indexOrFail(doc, filePath) {
   await doc.save();
 }
 
+// GET /api/documents            all the student's documents
+// GET /api/documents?course=ID   only those of one course
 export async function listDocuments(req, res) {
-  const docs = await Document.find().sort({ createdAt: -1 });
+  const filter = { owner: req.userId };
+  if (req.query.course !== undefined) {
+    if (!mongoose.isValidObjectId(req.query.course)) {
+      throw httpError(400, 'Identifiant de cours invalide.', 'INVALID_ID');
+    }
+    filter.course = req.query.course;
+  }
+  const docs = await Document.find(filter).sort({ createdAt: -1 });
   res.json(docs);
 }
 
 export async function getDocument(req, res) {
-  res.json(await findOr404(req.params.id));
+  res.json(await findOwnDocument(req.params.id, req.userId));
 }
 
 // Runs after the uploadPdf middleware: the file is already saved on disk
@@ -93,7 +100,12 @@ export async function uploadDocument(req, res) {
         'INVALID_FILE_CONTENT'
       );
     }
+    // Multer has parsed the text fields too: courseId must be one of the
+    // student's courses
+    const course = await findOwnCourse(req.body?.courseId, req.userId);
     doc = await Document.create({
+      owner: req.userId,
+      course: course._id,
       originalName: originalname,
       storedName: filename,
       size,
@@ -108,25 +120,9 @@ export async function uploadDocument(req, res) {
   res.status(201).json(doc);
 }
 
-// Order: RAG index, PDF file, the document's messages, then the MongoDB record.
-// The RAG step is best effort: the student can always delete a document,
-// even when the AI service is down (an orphan index only wastes space).
-// Messages go before the record: the record is what makes them reachable,
-// so a failure here leaves a document the student can simply delete again.
+// DELETE /api/documents/:id   (order and reasons: services/documentRemoval.js)
 export async function deleteDocument(req, res) {
-  const doc = await findOr404(req.params.id);
-
-  try {
-    await deleteIndex(doc._id);
-  } catch (err) {
-    const alreadyGone = err instanceof RagError && err.code === 'INDEX_NOT_FOUND';
-    if (!alreadyGone) {
-      console.error(`Could not delete RAG index of ${doc._id}: ${err.message}`);
-    }
-  }
-
-  if (doc.storedName) await removeFile(doc.storedName);
-  await Message.deleteMany({ documentId: doc._id });
-  await doc.deleteOne();
+  const doc = await findOwnDocument(req.params.id, req.userId);
+  await removeDocument(doc);
   res.status(204).end();
 }

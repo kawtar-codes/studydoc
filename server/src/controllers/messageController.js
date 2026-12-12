@@ -42,7 +42,7 @@ export async function askInDocument(req, res) {
   }
 
   // 2. The document must exist and be ready.
-  const doc = await Document.findById(id);
+  const doc = await Document.findOne({ _id: id, owner: req.userId });
   if (!doc) {
     throw httpError(404, 'Document introuvable.', 'DOCUMENT_NOT_FOUND');
   }
@@ -87,6 +87,7 @@ export async function askInDocument(req, res) {
 
   // 4. Store the exchange (refusals included) and return it.
   const message = await Message.create({
+    owner: req.userId,
     documentId: doc._id,
     question,
     answer: result.answer,
@@ -105,7 +106,7 @@ export async function listMessages(req, res) {
   if (!mongoose.isValidObjectId(id)) {
     throw httpError(400, 'Identifiant de document invalide.', 'INVALID_ID');
   }
-  const exists = await Document.exists({ _id: id });
+  const exists = await Document.exists({ _id: id, owner: req.userId });
   if (!exists) {
     throw httpError(404, 'Document introuvable.', 'DOCUMENT_NOT_FOUND');
   }

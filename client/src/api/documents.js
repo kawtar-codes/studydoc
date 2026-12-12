@@ -1,7 +1,8 @@
 import { request } from './http.js'
 
-export function listDocuments() {
-  return request('/documents')
+// Without courseId: every document of the student
+export function listDocuments(courseId) {
+  return request(courseId ? `/documents?course=${courseId}` : '/documents')
 }
 
 export function getDocument(id) {
@@ -10,8 +11,9 @@ export function getDocument(id) {
 
 // Resolves with the final Document, even when its status is "error".
 // The answer only arrives once indexing is finished (up to ~120 s).
-export function uploadDocument(file) {
+export function uploadDocument(file, courseId) {
   const formData = new FormData()
+  formData.append('courseId', courseId)
   formData.append('file', file) // 'file' = the field name Multer expects
   return request('/documents', { method: 'POST', formData })
 }

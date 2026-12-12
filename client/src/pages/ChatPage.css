@@ -1,11 +1,5 @@
 /* Shared styles (.page-header, .inline-error, .state-box) live in styles/feedback.css */
 
-.back-link {
-  display: inline-block;
-  margin-bottom: var(--space-4);
-  font-size: var(--text-sm);
-  color: var(--color-primary);
-}
 
 .chat-header {
   margin-bottom: var(--space-4);

@@ -1,28 +1,43 @@
-import { Link, Route, Routes } from 'react-router'
-import LibraryPage from './pages/LibraryPage.jsx'
+import { Route, Routes } from 'react-router'
+import { AuthProvider } from './auth/AuthProvider.jsx'
+import RequireAuth from './auth/RequireAuth.jsx'
+import { CoursesProvider } from './courses/CoursesProvider.jsx'
+import AppShell from './components/AppShell.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
+import TodayPage from './pages/TodayPage.jsx'
+import CourseLayout from './pages/CourseLayout.jsx'
+import CourseDocumentsTab from './pages/CourseDocumentsTab.jsx'
 import ChatPage from './pages/ChatPage.jsx'
+import DocumentRedirect from './pages/DocumentRedirect.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+
+// Private pages share one layout route: the guard, the courses data and
+// the sidebar are set up once, and each page renders in AppShell's <Outlet>.
+const privateShell = (
+  <RequireAuth>
+    <CoursesProvider>
+      <AppShell />
+    </CoursesProvider>
+  </RequireAuth>
+)
 
 export default function App() {
   return (
-    <>
-      <header className="app-header">
-        <Link to="/" className="app-wordmark">StudyDoc</Link>
-      </header>
-      <main className="app-main">
-        <Routes>
-          <Route path="/" element={<LibraryPage />} />
-          <Route path="/documents/:id" element={<ChatPage />} />
-          <Route
-            path="*"
-            element={
-              <>
-                <h1>Page introuvable</h1>
-                <p><Link to="/">Retour à la bibliothèque</Link></p>
-              </>
-            }
-          />
-        </Routes>
-      </main>
-    </>
+    <AuthProvider>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route element={privateShell}>
+          <Route index element={<TodayPage />} />
+          <Route path="courses/:courseId" element={<CourseLayout />}>
+            <Route index element={<CourseDocumentsTab />} />
+          </Route>
+          <Route path="courses/:courseId/documents/:docId" element={<ChatPage />} />
+          <Route path="documents/:id" element={<DocumentRedirect />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
   )
 }
