@@ -4,6 +4,7 @@
   --color-surface: #ffffff;
   --color-border: #e2ded5;
   --color-border-strong: #cfcabf;
+  --color-input-border: #8a8578; /* form fields: >= 3:1 contrast on white */
 
   /* Text */
   --color-text: #1b2433;

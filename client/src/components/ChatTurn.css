@@ -1,0 +1,119 @@
+.chat-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.bubble {
+  margin: 0;
+  max-width: 85%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+/* The student's question: right side, primary color */
+.bubble--question {
+  align-self: flex-end;
+  background: var(--color-primary);
+  color: #ffffff;
+  white-space: pre-wrap; /* keep the line breaks typed with Maj+Entrée */
+}
+
+/* The assistant's answer: left side, white surface, serif for reading */
+.bubble--answer {
+  align-self: flex-start;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.answer-text {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem; /* 17px: comfortable reading size */
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.bubble--pending {
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+/* A refusal is not an error: warning tint, no sources */
+.bubble--refused {
+  background: var(--color-warning-bg);
+  border-color: transparent;
+  color: var(--color-warning);
+}
+
+.answer-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--space-1);
+}
+
+/* [Page 12] markers inside an answer */
+.page-ref {
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border-radius: 4px;
+  background: var(--color-progress-bg);
+  color: var(--color-progress);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sources {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.sources-title {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+.sources-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.source {
+  display: flex;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.source-page {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--color-progress);
+  font-variant-numeric: tabular-nums;
+}
+
+.source-text {
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 600px) {
+  .bubble {
+    max-width: 100%;
+  }
+
+  .source {
+    flex-direction: column;
+    gap: 0;
+  }
+}
