@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Layers, LogOut, Menu, Plus, Sun, X } from 'lucide-react'
 import { getCardStats } from '../api/cards.js'
 import { useAuth } from '../auth/useAuth.js'
@@ -17,8 +17,6 @@ export default function AppShell() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [creating, setCreating] = useState(false)
-  // The study view uses the whole width and height: no page padding
-  const fullBleed = useMatch('/courses/:courseId/documents/:docId') !== null
 
   // Number of cards due today, shown next to "Révision". Re-read on every
   // page change (after a session, a new card...): one small aggregate query.
@@ -137,7 +135,7 @@ export default function AppShell() {
         </div>
       </nav>
 
-      <main className={`shell-main${fullBleed ? ' shell-main--full' : ''}`}>
+      <main className="shell-main">
         <Outlet />
       </main>
 

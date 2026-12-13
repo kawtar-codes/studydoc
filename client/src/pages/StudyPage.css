@@ -6,45 +6,42 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding: var(--space-4) var(--space-6);
-  gap: var(--space-4);
+  height: 100dvh;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  gap: var(--space-3);
 }
 
-.study-header {
+/* Loading and error states, without the sidebar around them */
+.study-standalone {
+  padding: var(--space-8) var(--space-4);
+}
+
+/* One quiet line: back to the course, the document's numbers */
+.study-topbar {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--space-4);
+  min-height: 32px;
 }
 
-.study-heading {
-  min-width: 0;
-}
-
-.study-heading .back-link {
-  margin-bottom: var(--space-1);
+.study-topbar .back-link {
+  margin: 0;
   color: var(--course, var(--color-primary));
   font-weight: 500;
 }
 
-/* Long file names must wrap instead of pushing the page sideways */
-.study-title {
-  font-size: var(--text-lg);
-  overflow-wrap: anywhere;
-}
-
 .study-meta {
-  margin-top: var(--space-1);
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
+/* PDF about 58 %, assistant about 42 % */
 .study-body {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(360px, 1fr);
-  gap: var(--space-6);
+  grid-template-columns: minmax(0, 58fr) minmax(340px, 42fr);
+  gap: var(--space-4);
 }
 
 .study-pdf,
@@ -52,6 +49,14 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+/* The assistant sits on a card, like the reader beside it */
+.study-chat {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 .chat-scroll {
@@ -63,8 +68,7 @@
 
 .chat-empty {
   padding: var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--color-bg);
   border-radius: var(--radius-lg);
   color: var(--color-text-secondary);
 }
@@ -114,6 +118,7 @@
 .pane-switch {
   display: none;
   flex-shrink: 0;
+  margin-left: auto;
   padding: 2px;
   border-radius: var(--radius);
   background: var(--color-border);
@@ -138,10 +143,6 @@
 }
 
 @media (max-width: 1100px) {
-  .study-header {
-    align-items: center;
-  }
-
   .pane-switch {
     display: flex;
   }
@@ -156,14 +157,13 @@
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 640px) {
   .study {
-    height: calc(100dvh - 53px); /* minus the top bar */
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-2) var(--space-2) var(--space-3);
   }
 
-  .study-header {
-    flex-wrap: wrap;
+  .study-meta {
+    display: none;
   }
 }
 
@@ -181,4 +181,15 @@
 .chat-header-title {
   font-size: var(--text-md);
   font-weight: 600;
+}
+
+.pdf-loading {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
 }
