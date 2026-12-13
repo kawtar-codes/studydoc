@@ -73,3 +73,40 @@ test('deleting the course deletes its notes', async () => {
   await sara.del(`/courses/${sara.course._id}`);
   assert.equal((await sara.get(`/notes/${note._id}`)).status, 404);
 });
+
+test('origin: manual by hand, answer from a question, older notes read right', async () => {
+  const Note = (await import('../src/models/Note.js')).default;
+  const c = await newUser('Origine');
+  const doc = (await c.uploadIndexed('o.pdf')).body;
+  const msg = (await c.post(`/documents/${doc._id}/messages`, { question: 'Q ?' })).body;
+  const manual = (await c.post('/notes', { courseId: c.course._id, title: 'A la main' })).body;
+  assert.equal(manual.origin, 'manual');
+  const fromAnswer = (await c.post('/notes', { courseId: c.course._id, title: 'R', documentId: doc._id, messageId: msg._id })).body;
+  assert.equal(fromAnswer.origin, 'answer');
+  // A note saved before the field existed
+  await Note.collection.updateOne({ title: 'R' }, { $unset: { origin: '' } });
+  assert.equal((await c.get(`/notes/${fromAnswer._id}`)).body.origin, 'answer');
+});
+
+test('a note from the conversation keeps the turns it was built from', async () => {
+  const c = await newUser('Conversation');
+  const doc = (await c.uploadIndexed('conv.pdf')).body;
+  const m1 = (await c.post(`/documents/${doc._id}/messages`, { question: 'Q1 ?' })).body;
+  const m2 = (await c.post(`/documents/${doc._id}/messages`, { question: 'Q2 ?' })).body;
+  const base = { courseId: c.course._id, title: 'Synthèse', body: '## Q1\n...', documentId: doc._id, origin: 'conversation' };
+
+  const r = await c.post('/notes', { ...base, messageIds: [m1._id, m2._id] });
+  assert.equal(r.status, 201);
+  assert.equal(r.body.origin, 'conversation');
+  assert.deepEqual(r.body.sourceMessages, [m1._id, m2._id]);
+
+  assert.equal((await c.post('/notes', { ...base, messageIds: [] })).body.code, 'MESSAGES_REQUIRED');
+  assert.equal((await c.post('/notes', { ...base, documentId: undefined, messageIds: [m1._id] })).body.code, 'DOCUMENT_REQUIRED');
+  assert.equal((await c.post('/notes', { ...base, origin: 'ai', messageIds: [m1._id] })).status, 400);
+
+  // A message of another student, or of another document, is refused
+  const other = await newUser('Autre');
+  const otherDoc = (await other.uploadIndexed('autre.pdf')).body;
+  const foreign = (await other.post(`/documents/${otherDoc._id}/messages`, { question: 'X ?' })).body;
+  assert.equal((await c.post('/notes', { ...base, messageIds: [m1._id, foreign._id] })).body.code, 'MESSAGE_NOT_FOUND');
+});

@@ -30,7 +30,7 @@ export async function removeDocument(doc) {
   if (doc.storedName) await removeFile(doc.storedName);
   // Notes and cards are the student's own work: they stay, without the link
   const unlink = { $set: { document: null, page: null, sourceMessage: null } };
-  await Note.updateMany({ document: doc._id }, unlink);
+  await Note.updateMany({ document: doc._id }, { $set: { ...unlink.$set, sourceMessages: [] } });
   await Card.updateMany({ document: doc._id }, unlink);
   await CardSet.updateMany({ document: doc._id }, { $set: { document: null } });
   await Message.deleteMany({ documentId: doc._id });

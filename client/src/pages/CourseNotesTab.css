@@ -37,3 +37,45 @@
   font-size: var(--text-xs);
   color: var(--color-text-secondary);
 }
+
+.notes-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.notes-search {
+  position: relative;
+  flex: 1 1 260px;
+}
+
+.notes-search svg {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.notes-search .input {
+  width: 100%;
+  padding-left: calc(var(--space-3) + 24px);
+}
+
+.notes-sort {
+  flex: 0 1 220px;
+}
+
+/* Where the note comes from, before its source and date */
+.note-origin {
+  display: inline-block;
+  margin-right: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--color-progress-bg);
+  color: var(--color-progress);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}

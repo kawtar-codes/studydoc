@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 
 export const MAX_NOTE_TITLE = 160;
 export const MAX_NOTE_BODY = 20_000;
+export const NOTE_ORIGINS = ['manual', 'answer', 'conversation', 'ai'];
 
 const noteSchema = new mongoose.Schema(
   {
@@ -12,6 +13,17 @@ const noteSchema = new mongoose.Schema(
     document: { type: mongoose.Schema.Types.ObjectId, ref: 'Document', default: null },
     page: { type: Number, min: 1, default: null },
     sourceMessage: { type: mongoose.Schema.Types.ObjectId, ref: 'Message', default: null },
+    // Notes made from several turns of a conversation keep the list of them
+    sourceMessages: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Message' }], default: [] },
+    // How the note was made. Older notes have no value: a note linked to a
+    // question came from an answer, any other was written by hand.
+    origin: {
+      type: String,
+      enum: NOTE_ORIGINS,
+      default() {
+        return this.sourceMessage ? 'answer' : 'manual';
+      },
+    },
     title: {
       type: String,
       required: [true, 'Le titre est obligatoire.'],
