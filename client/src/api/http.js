@@ -18,8 +18,9 @@ export function setUnauthorizedHandler(handler) {
   onUnauthorized = handler
 }
 
-export async function request(path, { method = 'GET', json, formData } = {}) {
-  const options = { method, headers: {} }
+// signal: an AbortSignal, to cancel a long request (AI drafts)
+export async function request(path, { method = 'GET', json, formData, signal } = {}) {
+  const options = { method, headers: {}, signal }
 
   if (json !== undefined) {
     options.headers['Content-Type'] = 'application/json'
@@ -32,7 +33,8 @@ export async function request(path, { method = 'GET', json, formData } = {}) {
   let response
   try {
     response = await fetch(`/api${path}`, options)
-  } catch {
+  } catch (err) {
+    if (err?.name === 'AbortError') throw new ApiError(0, 'ABORTED', 'Demande annulée.')
     throw new ApiError(
       0,
       'NETWORK_ERROR',

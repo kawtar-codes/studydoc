@@ -16,3 +16,26 @@ export function askQuestion(documentId, question) {
     json: { question },
   })
 }
+
+// AI drafts from the picked turns. Nothing is saved: the student reviews the
+// draft first. Takes minutes with the real AI on a PC without GPU, so the
+// caller shows a waiting state and can cancel with `signal`.
+// Resolves with { title, body, citedPages, messageIds, durationMs }.
+export function draftNote(documentId, messageIds, signal) {
+  return request(`/documents/${documentId}/note-draft`, {
+    method: 'POST',
+    json: { messageIds },
+    signal,
+  })
+}
+
+// Resolves with { items: [{ question, answer, pages, basis }], durationMs }.
+// May hold fewer than `count` questions: the AI service drops the ones it
+// cannot check against the document instead of inventing.
+export function draftQuiz(documentId, messageIds, count, signal) {
+  return request(`/documents/${documentId}/quiz-draft`, {
+    method: 'POST',
+    json: { messageIds, count },
+    signal,
+  })
+}

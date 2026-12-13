@@ -44,12 +44,12 @@ export async function listNotes(req, res) {
 
 const MAX_SOURCE_MESSAGES = 100;
 
-// A note built from several turns of a conversation: { origin: 'conversation',
-// documentId, messageIds: [...] }. Every message must be the student's own
+// A note built from several turns of a conversation: { origin: 'conversation'
+// (compiled) or 'ai' (written by the AI), documentId, messageIds: [...] }. Every message must be the student's own
 // and about that document.
 async function readConversationSource(body, userId, documentId) {
   if (body.origin === undefined) return {};
-  if (body.origin !== 'conversation') {
+  if (body.origin !== 'conversation' && body.origin !== 'ai') {
     throw httpError(400, 'Origine de note inconnue.', 'VALIDATION_ERROR');
   }
   if (!documentId) {
@@ -65,7 +65,7 @@ async function readConversationSource(body, userId, documentId) {
   }
   const found = await Message.countDocuments({ _id: { $in: unique }, owner: userId, documentId });
   if (found !== unique.length) throw httpError(404, 'Question introuvable.', 'MESSAGE_NOT_FOUND');
-  return { origin: 'conversation', sourceMessages: unique };
+  return { origin: body.origin, sourceMessages: unique };
 }
 
 // POST /api/notes   { courseId, title, body?, documentId?, page?, messageId? }
