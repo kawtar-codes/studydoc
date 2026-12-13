@@ -8,3 +8,21 @@
   margin-bottom: var(--space-4);
   font-size: var(--text-sm);
 }
+
+/* Files on the left, notes and questions on the right */
+.files-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.files-main {
+  min-width: 0;
+}
+
+@media (max-width: 1000px) {
+  .files-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

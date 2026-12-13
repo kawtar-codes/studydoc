@@ -6,6 +6,14 @@ export const COURSE_COLORS = [
   'indigo', 'teal', 'sage', 'ochre', 'terracotta', 'plum', 'rose', 'slate',
 ];
 
+// Icons a course can show on its card. The server only stores the key;
+// the client maps each key to an icon (client/src/utils/courseIcons.js).
+export const COURSE_ICONS = [
+  'book', 'network', 'code', 'database', 'cpu', 'calculator', 'sigma', 'chart',
+  'flask', 'atom', 'leaf', 'stethoscope', 'brain', 'globe', 'landmark', 'scale',
+  'briefcase', 'languages', 'palette',
+];
+
 const courseSchema = new mongoose.Schema(
   {
     owner: {
@@ -24,6 +32,11 @@ const courseSchema = new mongoose.Schema(
       type: String,
       enum: { values: COURSE_COLORS, message: 'Couleur inconnue.' },
       default: 'indigo',
+    },
+    icon: {
+      type: String,
+      enum: { values: COURSE_ICONS, message: 'Icône inconnue.' },
+      default: 'book', // also what older courses read as
     },
     // Optional. Stored as a date at midnight UTC; only the day matters.
     examDate: { type: Date, default: null },

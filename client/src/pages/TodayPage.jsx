@@ -6,6 +6,7 @@ import { useCourses } from '../courses/useCourses.js'
 import { getDashboard } from '../api/dashboard.js'
 import { courseStyle } from '../utils/courseColors.js'
 import { countdownLabel, daysUntil, relativeDay } from '../utils/dates.js'
+import CourseIcon from '../components/CourseIcon.jsx'
 import CourseDialog from '../components/CourseDialog.jsx'
 import WeeklyChart from '../components/WeeklyChart.jsx'
 import './TodayPage.css'
@@ -25,8 +26,10 @@ function byExam(a, b) {
   return ka - kb || a.name.localeCompare(b.name, 'fr')
 }
 
-// The home screen: what to do today. Resume the last document, review
-// the cards that are due, see each course's progress and the week's work.
+const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`
+
+// The home screen: the student's courses first, then what to do today
+// (cards due, resume the last document) and the week's work.
 export default function TodayPage() {
   const { user } = useAuth()
   const { courses, error } = useCourses()
@@ -91,8 +94,54 @@ export default function TodayPage() {
           </p>
         )}
 
+        {/* 1. Courses, closest exam first */}
+        <section aria-labelledby="courses-title" className="today-section today-courses">
+          <h2 id="courses-title" className="section-title">
+            Mes cours
+          </h2>
+          <ul className="course-grid">
+            {[...courses].sort(byExam).map((course) => {
+              const stats = statsOf(course._id)
+              const mastered = stats?.total ? Math.round((stats.mastered / stats.total) * 100) : null
+              return (
+                <li key={course._id}>
+                  <Link to={`/courses/${course._id}`} className="course-card" style={courseStyle(course)}>
+                    <span className="course-card-top">
+                      <CourseIcon icon={course.icon} />
+                      {course.examDate && (
+                        <span className="course-card-countdown">{countdownLabel(course.examDate)}</span>
+                      )}
+                    </span>
+                    <span className="course-card-name">{course.name}</span>
+                    <span className="course-card-meta">
+                      <span>{plural(course.documentCount, 'document')}</span>
+                      <span>{plural(course.noteCount ?? 0, 'note')}</span>
+                      <span>{plural(course.cardCount ?? 0, 'question')}</span>
+                    </span>
+                    {stats?.due > 0 && <span className="course-card-due">{stats.due} à réviser</span>}
+                    {mastered !== null && (
+                      <span className="mastery">
+                        <span className="mastery-track" aria-hidden="true">
+                          <span style={{ width: `${mastered}%` }} />
+                        </span>
+                        <span className="mastery-label">{mastered} % maîtrisées</span>
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              )
+            })}
+            <li>
+              <button type="button" className="course-card course-card--add" onClick={() => setCreating(true)}>
+                <Plus size={20} aria-hidden="true" />
+                Ajouter un cours
+              </button>
+            </li>
+          </ul>
+        </section>
+
         <div className="today-top">
-          {/* 1. Today's revision */}
+          {/* 2. Today's revision */}
           <section className="today-panel today-review" aria-labelledby="review-title">
             <h2 id="review-title" className="panel-title">
               À réviser aujourd’hui
@@ -130,7 +179,7 @@ export default function TodayPage() {
             )}
           </section>
 
-          {/* 2. Resume where the student stopped */}
+          {/* 3. Resume where the student stopped */}
           <section className="today-panel" aria-labelledby="resume-title">
             <h2 id="resume-title" className="panel-title">
               Reprendre
@@ -158,44 +207,6 @@ export default function TodayPage() {
             )}
           </section>
         </div>
-
-        {/* 3. Courses, closest exam first */}
-        <section aria-labelledby="courses-title" className="today-section">
-          <h2 id="courses-title" className="section-title">
-            Mes cours
-          </h2>
-          <ul className="course-grid">
-            {[...courses].sort(byExam).map((course) => {
-              const stats = statsOf(course._id)
-              const mastered = stats?.total ? Math.round((stats.mastered / stats.total) * 100) : null
-              return (
-                <li key={course._id}>
-                  <Link to={`/courses/${course._id}`} className="course-card" style={courseStyle(course)}>
-                    <span className="course-card-top">
-                      <span className="course-card-name">{course.name}</span>
-                      {course.examDate && (
-                        <span className="course-card-countdown">{countdownLabel(course.examDate)}</span>
-                      )}
-                    </span>
-                    <span className="course-card-meta">
-                      {course.documentCount} document{course.documentCount > 1 ? 's' : ''}
-                      {stats?.total ? ` · ${stats.total} fiche${stats.total > 1 ? 's' : ''}` : ''}
-                      {stats?.due ? ` · ${stats.due} à réviser` : ''}
-                    </span>
-                    {mastered !== null && (
-                      <span className="mastery">
-                        <span className="mastery-track" aria-hidden="true">
-                          <span style={{ width: `${mastered}%` }} />
-                        </span>
-                        <span className="mastery-label">{mastered} % maîtrisées</span>
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
 
         {/* 4. The week's work and the cards to rework */}
         {dashboard && (

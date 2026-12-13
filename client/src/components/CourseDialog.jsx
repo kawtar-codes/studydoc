@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useCourses } from '../courses/useCourses.js'
 import { COURSE_COLORS } from '../utils/courseColors.js'
+import { COURSE_ICONS } from '../utils/courseIcons.js'
 import { toDateInput } from '../utils/dates.js'
 import Dialog from './Dialog.jsx'
 import './CourseDialog.css'
@@ -26,6 +27,7 @@ function CourseForm({ course, onClose, onSaved }) {
   const { addCourse, editCourse } = useCourses()
   const [name, setName] = useState(course?.name ?? '')
   const [color, setColor] = useState(course?.color ?? 'indigo')
+  const [icon, setIcon] = useState(course?.icon ?? 'book')
   const [examDate, setExamDate] = useState(toDateInput(course?.examDate))
   const [error, setError] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -34,7 +36,7 @@ function CourseForm({ course, onClose, onSaved }) {
     event.preventDefault()
     setSaving(true)
     setError(null)
-    const fields = { name, color, examDate: examDate || null }
+    const fields = { name, color, icon, examDate: examDate || null }
     try {
       const saved = course
         ? await editCourse(course._id, fields)
@@ -85,6 +87,27 @@ function CourseForm({ course, onClose, onSaved }) {
               />
               <span className="color-swatch" aria-hidden="true" />
               <span className="visually-hidden">{option.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="field color-field">
+        <legend className="field-label">Icône</legend>
+        <div className="icon-options" style={{ '--course': `var(--course-${color})` }}>
+          {COURSE_ICONS.map(({ key, label, Icon }) => (
+            <label key={key} className="icon-option" title={label}>
+              <input
+                type="radio"
+                name="icon"
+                value={key}
+                checked={icon === key}
+                onChange={() => setIcon(key)}
+              />
+              <span className="icon-swatch" aria-hidden="true">
+                <Icon size={18} strokeWidth={1.75} />
+              </span>
+              <span className="visually-hidden">{label}</span>
             </label>
           ))}
         </div>

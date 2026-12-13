@@ -26,3 +26,11 @@ export function formatPages(count) {
   if (!Number.isInteger(count) || count < 1) return null
   return `${count}\u00A0page${count > 1 ? 's' : ''}`
 }
+
+// "13 déc." : short date for narrow lists
+const shortDateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
+
+export function formatShortDate(iso) {
+  const date = new Date(iso)
+  return Number.isNaN(date.getTime()) ? null : shortDateFormat.format(date)
+}

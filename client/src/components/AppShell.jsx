@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { Layers, LogOut, Menu, Plus, Sun, X } from 'lucide-react'
+import { House, Layers, LogOut, Menu, Plus, X } from 'lucide-react'
 import { getCardStats } from '../api/cards.js'
 import { useAuth } from '../auth/useAuth.js'
 import { useCourses } from '../courses/useCourses.js'
 import { courseStyle } from '../utils/courseColors.js'
 import { countdownLabel } from '../utils/dates.js'
 import CourseDialog from './CourseDialog.jsx'
+import CourseIcon from './CourseIcon.jsx'
 import './AppShell.css'
 
 // The frame of every private page: sidebar on the left, page on the right.
@@ -68,8 +69,8 @@ export default function AppShell() {
         <ul className="nav-list">
           <li>
             <NavLink to="/" end className="nav-link">
-              <Sun size={18} aria-hidden="true" />
-              Aujourd’hui
+              <House size={18} aria-hidden="true" />
+              Accueil
             </NavLink>
           </li>
           <li>
@@ -100,6 +101,7 @@ export default function AppShell() {
                     className="nav-link nav-course"
                     style={courseStyle(course)}
                   >
+                    <CourseIcon icon={course.icon} size="sm" />
                     <span className="nav-course-name">{course.name}</span>
                     {course.examDate && (
                       <span className="nav-course-meta">
