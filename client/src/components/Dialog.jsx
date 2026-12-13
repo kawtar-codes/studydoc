@@ -4,7 +4,7 @@ import './Dialog.css'
 // A modal window built on the browser's own <dialog> element:
 // showModal() traps the keyboard focus inside it, greys out the page
 // and closes on Escape, with no extra library.
-export default function Dialog({ open, onClose, title, children, wide = false }) {
+export default function Dialog({ open, onClose, title, children, wide = false, size }) {
   const ref = useRef(null)
 
   useEffect(() => {
@@ -21,7 +21,7 @@ export default function Dialog({ open, onClose, title, children, wide = false })
   return (
     <dialog
       ref={ref}
-      className={`dialog${wide ? ' dialog--wide' : ''}`}
+      className={`dialog${wide ? ' dialog--wide' : ''}${size === 'xl' ? ' dialog--xl' : ''}`}
       onClose={onClose}
       onClick={handleClick}
       aria-labelledby="dialog-title"
