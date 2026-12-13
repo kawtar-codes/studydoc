@@ -3,6 +3,7 @@ import path from 'node:path';
 import Message from '../models/Message.js';
 import Note from '../models/Note.js';
 import Card from '../models/Card.js';
+import CardSet from '../models/CardSet.js';
 import { UPLOADS_DIR } from '../middleware/upload.js';
 import { deleteIndex, RagError } from './ragClient.js';
 
@@ -10,7 +11,7 @@ export const removeFile = (storedName) =>
   fs.rm(path.join(UPLOADS_DIR, storedName), { force: true });
 
 // Everything that belongs to one document, in a safe order:
-// RAG index, PDF file, links from notes and cards, the document's messages,
+// RAG index, PDF file, links from notes, cards and sets, the document's messages,
 // then the record.
 // The RAG step is best effort: the student can always delete a document,
 // even when the AI service is down (an orphan index only wastes space).
@@ -31,6 +32,7 @@ export async function removeDocument(doc) {
   const unlink = { $set: { document: null, page: null, sourceMessage: null } };
   await Note.updateMany({ document: doc._id }, unlink);
   await Card.updateMany({ document: doc._id }, unlink);
+  await CardSet.updateMany({ document: doc._id }, { $set: { document: null } });
   await Message.deleteMany({ documentId: doc._id });
   await doc.deleteOne();
 }

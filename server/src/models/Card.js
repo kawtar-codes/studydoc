@@ -3,6 +3,7 @@ import { BOX_COUNT } from '../services/leitner.js';
 
 export const MAX_FRONT = 500;
 export const MAX_BACK = 5000;
+export const CARD_ORIGINS = ['manual', 'answer', 'conversation', 'ai'];
 
 // One answer given during a review session
 const reviewSchema = new mongoose.Schema(
@@ -23,6 +24,10 @@ const cardSchema = new mongoose.Schema(
     document: { type: mongoose.Schema.Types.ObjectId, ref: 'Document', default: null },
     page: { type: Number, min: 1, default: null },
     sourceMessage: { type: mongoose.Schema.Types.ObjectId, ref: 'Message', default: null },
+    // Optional revision set (models/CardSet.js). Deleting a set can keep its cards.
+    cardSet: { type: mongoose.Schema.Types.ObjectId, ref: 'CardSet', default: null, index: true },
+    // How the card was made. Older cards have no value and read as "manual".
+    origin: { type: String, enum: CARD_ORIGINS, default: 'manual' },
     front: {
       type: String,
       required: [true, 'La question de la fiche est obligatoire.'],
