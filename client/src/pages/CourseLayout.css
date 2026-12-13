@@ -16,7 +16,7 @@
 }
 
 .course-header-main {
-  flex: 1;
+  flex: 1 1 220px;
   min-width: 0;
 }
 
@@ -83,4 +83,15 @@
 .tab.active {
   border-bottom-color: var(--course, var(--color-primary));
   font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .course-header {
+    padding: var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .course-actions {
+    width: 100%;
+  }
 }
