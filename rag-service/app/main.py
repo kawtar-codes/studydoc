@@ -25,7 +25,9 @@ from fastapi.responses import JSONResponse
 
 from app.config import RAGConfig
 from app.exceptions import AnswerFailedError, IndexingFailedError, InvalidFileError, RAGError
+from app.exceptions import GenerationFailedError
 from app.rag import llm, pipeline, vectorstore
+from app.rag import generation
 from app.rag.embeddings import get_embeddings
 from app.schemas import (
     AskRequest,
@@ -35,6 +37,13 @@ from app.schemas import (
     HealthResponse,
     IndexResponse,
     SourceOut,
+)
+from app.schemas import (
+    NoteGenerateRequest,
+    NoteGenerateResponse,
+    QuizGenerateRequest,
+    QuizGenerateResponse,
+    QuizItemOut,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s : %(message)s")
@@ -58,6 +67,10 @@ HTTP_STATUS = {
     "LLM_UNAVAILABLE": 503,
     "INDEXING_FAILED": 500,
     "ANSWER_FAILED": 500,
+    # Génération (POST /notes/generate et /quiz/generate)
+    "EMPTY_CONVERSATION": 400,
+    "CONVERSATION_TOO_LONG": 400,
+    "GENERATION_FAILED": 500,
 }
 
 
@@ -194,6 +207,49 @@ def delete(document_id: str) -> DeleteResponse:
     """Supprime l'index FAISS d'un document (INDEX_NOT_FOUND s'il n'existe pas)."""
     vectorstore.delete_index(document_id, cfg)
     return DeleteResponse(status="deleted", document_id=document_id)
+
+
+# ---------------------------------------------------------------- génération (ajout)
+
+def _turns(conversation) -> list[generation.ConversationTurn]:
+    return [generation.ConversationTurn(question=t.question, answer=t.answer, pages=t.pages)
+            for t in conversation]
+
+
+def _run_generation(kind: str, document_id: str, call):
+    """Même traitement des erreurs que /ask, avec GENERATION_FAILED."""
+    try:
+        return call()
+    except RAGError as e:
+        if e.code in HTTP_STATUS:
+            raise
+        logger.exception("Erreur interne pendant la génération (%s, document %s)", kind, document_id)
+        raise GenerationFailedError(f"Échec de la génération : {e.message}") from e
+    except Exception as e:
+        logger.exception("Erreur inattendue pendant la génération (%s, document %s)", kind, document_id)
+        raise GenerationFailedError("Erreur inattendue pendant la génération.") from e
+
+
+@app.post("/notes/generate", response_model=NoteGenerateResponse, responses=ERRORS_DOC)
+def generate_note(request: NoteGenerateRequest) -> NoteGenerateResponse:
+    """Rédige une note de révision à partir de toute la conversation (extraits + conversation)."""
+    result = _run_generation("note", request.document_id, lambda: generation.generate_note(
+        request.document_id, _turns(request.conversation), cfg, language=request.language))
+    return NoteGenerateResponse(title=result.title, body=result.body,
+                                cited_pages=result.cited_pages, duration_ms=result.duration_ms)
+
+
+@app.post("/quiz/generate", response_model=QuizGenerateResponse, responses=ERRORS_DOC)
+def generate_quiz(request: QuizGenerateRequest) -> QuizGenerateResponse:
+    """Écrit des questions-réponses vérifiées à partir du document et de la conversation."""
+    result = _run_generation("quiz", request.document_id, lambda: generation.generate_quiz(
+        request.document_id, _turns(request.conversation), request.count, cfg,
+        language=request.language))
+    return QuizGenerateResponse(
+        items=[QuizItemOut(question=i.question, answer=i.answer, pages=i.pages, basis=i.basis)
+               for i in result.items],
+        duration_ms=result.duration_ms,
+    )
 
 
 # ---------------------------------------------------------------- outils

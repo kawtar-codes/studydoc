@@ -81,3 +81,24 @@ class EmbeddingModelMismatchError(RAGError):
     """
 
     code = "INTERNAL_ERROR"
+
+
+# ---------------------------------------------------------------- génération (note, quiz)
+# Ajoutées pour POST /notes/generate et POST /quiz/generate.
+
+class EmptyConversationError(RAGError):
+    """La conversation ne contient aucun échange exploitable (vide ou que des refus)."""
+
+    code = "EMPTY_CONVERSATION"
+
+
+class ConversationTooLongError(RAGError):
+    """Trop d'échanges ou trop de caractères pour une génération dans les temps."""
+
+    code = "CONVERSATION_TOO_LONG"
+
+
+class GenerationFailedError(RAGError):
+    """Rien d'utilisable n'a pu être généré (refus du modèle, JSON inexploitable, bug)."""
+
+    code = "GENERATION_FAILED"

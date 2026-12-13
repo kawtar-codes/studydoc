@@ -95,3 +95,52 @@ class ErrorResponse(BaseModel):
 
     error: str                  # code stable, ex. "INDEX_NOT_FOUND"
     message: str                # texte lisible
+
+
+# ---------------------------------------------------------------- POST /notes/generate et /quiz/generate
+# Ajoutés pour la génération à partir d'une conversation (voir RAG_SERVICE_GUIDE.md,
+# section 13). Les modèles ci-dessus ne changent pas.
+
+from typing import Literal  # noqa: E402
+
+from pydantic import Field  # noqa: E402
+
+
+class ConversationTurnIn(CamelModel):
+    """Un échange de la conversation, tel qu'Express l'a enregistré."""
+
+    question: str
+    answer: str
+    pages: list[int] = []       # pages citées par la réponse (information, non envoyées au LLM)
+
+
+class NoteGenerateRequest(CamelModel):
+    document_id: str
+    conversation: list[ConversationTurnIn]
+    language: Literal["fr", "en"] = "fr"
+
+
+class NoteGenerateResponse(CamelModel):
+    title: str
+    body: str                   # Markdown, citations [Page X]
+    cited_pages: list[int]      # pages citées, toutes parmi les extraits donnés au LLM
+    duration_ms: int
+
+
+class QuizGenerateRequest(CamelModel):
+    document_id: str
+    conversation: list[ConversationTurnIn] = []   # vide : quiz sur le document seul
+    count: int = Field(default=5, ge=3, le=15)
+    language: Literal["fr", "en"] = "fr"
+
+
+class QuizItemOut(CamelModel):
+    question: str
+    answer: str
+    pages: list[int]            # pages des extraits qui contiennent la réponse
+    basis: Literal["conversation", "document"]
+
+
+class QuizGenerateResponse(CamelModel):
+    items: list[QuizItemOut]    # peut contenir moins de `count` questions
+    duration_ms: int
