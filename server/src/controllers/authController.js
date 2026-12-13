@@ -97,3 +97,29 @@ export async function me(req, res) {
   }
   res.json(user);
 }
+
+// Preferences that can be changed, and the type each one must have
+const PREFERENCE_TYPES = { showSources: 'boolean' };
+
+// PATCH /api/auth/me/preferences   { showSources?: boolean }
+// Returns the whole user, like /me, so the client can replace its copy.
+export async function updatePreferences(req, res) {
+  const body = req.body ?? {};
+  const keys = Object.keys(body);
+  if (keys.length === 0) {
+    throw httpError(400, 'Aucune préférence à enregistrer.', 'VALIDATION_ERROR');
+  }
+  const update = {};
+  for (const key of keys) {
+    if (!(key in PREFERENCE_TYPES)) {
+      throw httpError(400, `Préférence inconnue : ${key}.`, 'VALIDATION_ERROR');
+    }
+    if (typeof body[key] !== PREFERENCE_TYPES[key]) {
+      throw httpError(400, `Valeur invalide pour ${key}.`, 'VALIDATION_ERROR');
+    }
+    update[`preferences.${key}`] = body[key];
+  }
+  const user = await User.findByIdAndUpdate(req.userId, { $set: update }, { new: true, runValidators: true });
+  if (!user) throw httpError(401, 'Connectez-vous pour continuer.', 'AUTH_REQUIRED');
+  res.json(user);
+}

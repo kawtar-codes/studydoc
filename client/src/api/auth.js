@@ -21,3 +21,8 @@ export function register(name, email, password) {
 export function logout() {
   return request('/auth/logout', { method: 'POST' })
 }
+
+// Saves display preferences (e.g. { showSources: true }) and returns the user
+export function updatePreferences(preferences) {
+  return request('/auth/me/preferences', { method: 'PATCH', json: preferences })
+}

@@ -79,3 +79,31 @@ test("a student never sees or touches another student's documents", async () => 
 
   assert.equal((await sara.get('/documents')).body.length, 1);
 });
+
+test('preferences: sources hidden by default, saved per account, validated', async () => {
+  const c = new Client();
+  await c.post('/auth/register', { name: 'Lina', email: 'lina@univ.fr', password: 'motdepasse' });
+  let me = await c.get('/auth/me');
+  assert.equal(me.body.preferences.showSources, false);
+
+  let r = await c.patch('/auth/me/preferences', { showSources: true });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.preferences.showSources, true);
+  assert.equal(r.body.passwordHash, undefined);
+
+  // Kept across sessions: log in again from a fresh client
+  const again = new Client();
+  await again.post('/auth/login', { email: 'lina@univ.fr', password: 'motdepasse' });
+  me = await again.get('/auth/me');
+  assert.equal(me.body.preferences.showSources, true);
+
+  r = await c.patch('/auth/me/preferences', { showSources: 'oui' });
+  assert.equal(r.status, 400);
+  r = await c.patch('/auth/me/preferences', { theme: 'dark' });
+  assert.equal(r.status, 400);
+  r = await c.patch('/auth/me/preferences', {});
+  assert.equal(r.status, 400);
+
+  r = await new Client().patch('/auth/me/preferences', { showSources: true });
+  assert.equal(r.status, 401);
+});

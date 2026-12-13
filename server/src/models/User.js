@@ -18,6 +18,13 @@ const userSchema = new mongoose.Schema(
     },
     // Never the password itself: a bcrypt hash (salt included), see authController
     passwordHash: { type: String, required: true },
+    // Display choices that follow the student on every device.
+    // Defaults apply to accounts created before the field existed.
+    preferences: {
+      // Show the source excerpts under each answer. Display only: the AI
+      // always answers from the document, whatever this says.
+      showSources: { type: Boolean, default: false },
+    },
   },
   { timestamps: true }
 );
