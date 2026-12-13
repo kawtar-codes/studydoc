@@ -5,6 +5,8 @@ import { deleteNote, getNote, updateNote } from '../api/notes.js'
 import { useCourses } from '../courses/useCourses.js'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import Markdown from '../components/Markdown.jsx'
+import MarkdownToolbar from '../components/MarkdownToolbar.jsx'
+import { applyFormat } from '../utils/markdownFormat.js'
 import { courseStyle } from '../utils/courseColors.js'
 import './NoteEditorPage.css'
 
@@ -34,6 +36,7 @@ export default function NoteEditorPage() {
   const [saveError, setSaveError] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const titleRef = useRef(null)
+  const bodyRef = useRef(null)
 
   useEffect(() => {
     let cancelled = false
@@ -87,9 +90,15 @@ export default function NoteEditorPage() {
   }, [dirty])
 
   function handleKeyDown(event) {
-    if ((event.ctrlKey || event.metaKey) && event.key === 's') {
+    if (!(event.ctrlKey || event.metaKey)) return
+    if (event.key === 's') {
       event.preventDefault() // not the browser's "save page"
       save()
+    }
+    // Bold and italic shortcuts, only while writing the text
+    if (event.target === bodyRef.current && (event.key === 'b' || event.key === 'i')) {
+      event.preventDefault()
+      applyFormat(event.key === 'b' ? 'bold' : 'italic', bodyRef.current, setBody)
     }
   }
 
@@ -175,17 +184,19 @@ export default function NoteEditorPage() {
             aria-label="Titre de la note"
             onChange={(event) => setTitle(event.target.value)}
           />
+          <MarkdownToolbar textareaRef={bodyRef} onChange={setBody} />
           <textarea
+            ref={bodyRef}
             className="note-body-input"
             value={body}
             maxLength={20000}
             aria-label="Contenu de la note (Markdown)"
-            placeholder={'Écrivez ici. Markdown accepté : # titre, **gras**, - liste, > citation'}
+            placeholder="Écrivez ici…"
             onChange={(event) => setBody(event.target.value)}
           />
           <p className="field-hint">
-            Markdown : # Titre · **gras** · *italique* · - liste · &gt; citation.
-            Ctrl+S pour enregistrer tout de suite.
+            Enregistrement automatique. Ctrl+S pour enregistrer tout de suite,
+            Ctrl+B gras, Ctrl+I italique. Le Markdown fonctionne aussi.
           </p>
         </>
       ) : (

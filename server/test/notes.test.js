@@ -73,3 +73,17 @@ test('deleting the course deletes its notes', async () => {
   await sara.del(`/courses/${sara.course._id}`);
   assert.equal((await sara.get(`/notes/${note._id}`)).status, 404);
 });
+
+test('origin: manual by hand, answer from a question, older notes read right', async () => {
+  const Note = (await import('../src/models/Note.js')).default;
+  const c = await newUser('Origine');
+  const doc = (await c.uploadIndexed('o.pdf')).body;
+  const msg = (await c.post(`/documents/${doc._id}/messages`, { question: 'Q ?' })).body;
+  const manual = (await c.post('/notes', { courseId: c.course._id, title: 'A la main' })).body;
+  assert.equal(manual.origin, 'manual');
+  const fromAnswer = (await c.post('/notes', { courseId: c.course._id, title: 'R', documentId: doc._id, messageId: msg._id })).body;
+  assert.equal(fromAnswer.origin, 'answer');
+  // A note saved before the field existed
+  await Note.collection.updateOne({ title: 'R' }, { $unset: { origin: '' } });
+  assert.equal((await c.get(`/notes/${fromAnswer._id}`)).body.origin, 'answer');
+});
