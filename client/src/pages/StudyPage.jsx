@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { getDocument } from '../api/documents.js'
@@ -7,12 +7,14 @@ import { useAuth } from '../auth/useAuth.js'
 import { useCourses } from '../courses/useCourses.js'
 import AnswerActions from '../components/AnswerActions.jsx'
 import ChatTurn from '../components/ChatTurn.jsx'
-import PdfViewer from '../components/PdfViewer.jsx'
 import QuestionForm from '../components/QuestionForm.jsx'
 import SourcesToggle from '../components/SourcesToggle.jsx'
 import { courseStyle } from '../utils/courseColors.js'
 import { formatPages } from '../utils/format.js'
 import './StudyPage.css'
+
+// PDF.js is large: loaded only when a document is opened
+const PdfReader = lazy(() => import('../components/PdfReader.jsx'))
 
 // Errors meaning the document itself is gone: the whole page is replaced.
 const GONE_CODES = ['DOCUMENT_NOT_FOUND', 'INVALID_ID']
@@ -150,7 +152,7 @@ export default function StudyPage() {
 
   if (error) {
     return (
-      <div className="page">
+      <div className="page study-standalone">
         {backLink}
         {GONE_CODES.includes(error.code) ? (
           <div className="state-box" role="alert">
@@ -175,7 +177,7 @@ export default function StudyPage() {
 
   if (doc === null || messages === null) {
     return (
-      <div className="page">
+      <div className="page study-standalone">
         {backLink}
         <div className="state-box" role="status">
           <p>Chargement du document…</p>
@@ -196,12 +198,10 @@ export default function StudyPage() {
 
   return (
     <div className="study" style={courseStyle(course)}>
-      <header className="study-header">
-        <div className="study-heading">
-          {backLink}
-          <h1 className="study-title">{doc.originalName}</h1>
-          {meta && <p className="study-meta">{meta}</p>}
-        </div>
+      <header className="study-topbar">
+        <h1 className="visually-hidden">{doc.originalName}</h1>
+        {backLink}
+        {meta && <p className="study-meta">{meta}</p>}
         <div className="pane-switch" role="tablist" aria-label="Affichage">
           <button
             type="button"
@@ -219,14 +219,22 @@ export default function StudyPage() {
             className="pane-tab"
             onClick={() => setPane('chat')}
           >
-            Questions
+            Assistant
           </button>
         </div>
       </header>
 
       <div className="study-body" data-pane={pane}>
         <section className="study-pdf" aria-label="Document PDF">
-          <PdfViewer documentId={doc._id} title={doc.originalName} page={pdfPage} jump={jump} />
+          <Suspense fallback={<div className="pdf-loading" role="status">Chargement du lecteur…</div>}>
+            <PdfReader
+              key={doc._id}
+              documentId={doc._id}
+              title={doc.originalName}
+              page={pdfPage}
+              jump={jump}
+            />
+          </Suspense>
         </section>
 
         <section className="study-chat" aria-label="Assistant StudyDoc">

@@ -162,10 +162,6 @@
   padding: var(--space-8) var(--space-8) var(--space-12);
 }
 
-.shell-main--full {
-  padding: 0;
-}
-
 /* Pages that read best in one column limit their own width */
 .page {
   max-width: 880px;
@@ -211,9 +207,5 @@
 
   .shell-main {
     padding: var(--space-6) var(--space-4) var(--space-12);
-  }
-
-  .shell-main--full {
-    padding: 0;
   }
 }
