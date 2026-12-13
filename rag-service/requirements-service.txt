@@ -1,0 +1,26 @@
+# Only what the API service needs (used by the Dockerfile and CI).
+# requirements.txt keeps everything (demo Streamlit, evaluation, notebooks).
+# Same pinned versions as requirements.txt.
+
+# PyTorch CPU build (no GPU): official PyTorch CPU index
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+
+# LangChain
+langchain==1.5.2
+langchain-community==0.4.2
+langchain-text-splitters==1.2.0
+langchain-huggingface==1.3.0
+langchain-ollama==1.2.0
+
+# PDF, embeddings, vector store
+pymupdf==2.2
+sentence-transformers==6.3.0
+faiss-cpu==1.16.0
+
+# API
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.14.4
+python-multipart==0.0.34
+httpx==0.29.0

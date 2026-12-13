@@ -1,0 +1,16 @@
+config,experiment,model,chunk_size,chunk_overlap,id,documentId,type,category,seen_during_dev,expected_pages,retrieved_pages,retrieved_chunk_ids,scores,best_score,page_rank,passage_rank,passage_status,query_ms,git_commit
+e5-base__400__0,3,e5-base,400,0,bdd_04,cours_bdd,answerable,reformulee,False,5,5;20;4;5;5,21;148;16;23;18,0.8393;0.8229;0.8147;0.8143;0.8128,0.8393,1.0,1.0,visible,84.9,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,bdd_05,cours_bdd,answerable,multi_pages,False,4;5,4;5;6;20;5,17;22;31;148;23,0.8702;0.8346;0.8319;0.8284;0.8277,0.8702,1.0,,coupe,95.2,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,bdd_11,cours_bdd,answerable,reformulee,False,8;14,15;15;8;8;9,104;103;48;50;56,0.8456;0.8424;0.8404;0.8397;0.8315,0.8456,3.0,4.0,visible,98.5,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,bdd_13,cours_bdd,answerable,reformulee,False,10;20,10;13;20;13;14,67;88;145;87;100,0.8549;0.8434;0.8355;0.8340;0.8324,0.8549,1.0,1.0,visible,97.4,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,bdd_14,cours_bdd,answerable,multi_pages,False,16;17,17;7;8;2;8,126;43;47;3;48,0.8420;0.8384;0.8327;0.8319;0.8313,0.842,1.0,,visible,100.0,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,bdd_16,cours_bdd,answerable,reformulee,False,5;6,5;21;4;11;21,27;151;11;78;152,0.8274;0.8178;0.8082;0.8058;0.8037,0.8274,1.0,1.0,visible,105.1,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,bdd_17,cours_bdd,answerable,fait_simple,False,6,6;6;5;18;16,34;35;27;132;116,0.8904;0.8806;0.8460;0.8361;0.8320,0.8904,1.0,1.0,visible,91.0,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,bdd_18,cours_bdd,answerable,tableau,False,18,8;18;12;9;7,48;133;85;61;43,0.8457;0.8438;0.8412;0.8411;0.8398,0.8457,2.0,,coupe,97.8,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,bdd_22,cours_bdd,out_of_scope,hors_sujet_proche,False,,8;7;7;18;3,48;43;44;133;7,0.8370;0.8280;0.8239;0.8213;0.8087,0.837,,,,90.9,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,bdd_25,cours_bdd,out_of_scope,hors_sujet_lointain,False,,11;1;21;5;4,78;1;149;26;16,0.7714;0.7708;0.7658;0.7446;0.7419,0.7714,,,,104.2,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,reg_08,reglement,answerable,multi_pages,False,3;4,3;4;3;3;3,11;20;10;15;12,0.8756;0.8621;0.8480;0.8479;0.8401,0.8756,1.0,1.0,visible,92.3,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,reg_11,reglement,out_of_scope,hors_sujet_proche,False,,5;3;1;5;4,29;15;1;26;17,0.8153;0.8055;0.7996;0.7925;0.7913,0.8153,,,,76.5,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,reg_12,reglement,out_of_scope,hors_sujet_proche,False,,2;2;4;4;4,8;3;19;18;20,0.7901;0.7856;0.7852;0.7829;0.7821,0.7901,,,,74.0,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,reg_14,reglement,answerable,numerique,False,4,4;4;2;2;2,22;21;5;8;7,0.8451;0.8293;0.8189;0.8151;0.8149,0.8451,1.0,1.0,visible,107.5,209eb5e-modifie
+e5-base__400__0,3,e5-base,400,0,reg_15,reglement,answerable,reformulee,False,4,4;1;4;4;2,19;1;20;18;5,0.8554;0.8202;0.8120;0.8060;0.8016,0.8554,1.0,1.0,visible,267.9,209eb5e-modifie

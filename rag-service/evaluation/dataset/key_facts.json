@@ -1,0 +1,20 @@
+{
+  "reg_01": [["48 heures", "48h", "48 h", "quarante-huit heures"]],
+  "reg_02": [["considéré comme une absence", "compte comme une absence", "considérée comme une absence", "comme une absence"]],
+  "reg_03": [["une seule fois", "une fois", "1 fois"], ["exclu", "exclue", "exclus", "exclusion"]],
+  "reg_04": [["12/20", "12 sur 20"]],
+  "reg_05": [["plagiat", "fraude"]],
+  "reg_06": [["5 ouvrages", "cinq ouvrages", "5 livres", "cinq livres"]],
+  "reg_07": [["45 minutes", "45 min", "quarante-cinq minutes"]],
+  "reg_09": [["cinq jours", "5 jours"]],
+  "bdd_01": [["neutralisé", "neutralisée", "pas de rattrapage", "aucun rattrapage", "trois autres", "3 autres"]],
+  "bdd_02": [["rattrapage"], ["10 novembre"]],
+  "bdd_03": [["uniquement au CC", "seulement au CC", "interdite", "interdit", "pas autorisée", "pas autorisé", "aucun document", "pas le droit"]],
+  "bdd_06": [["4 points", "quatre points"]],
+  "bdd_07": [["5 véhicules", "cinq véhicules"]],
+  "bdd_08": [["17 300", "17300", "17.300"]],
+  "bdd_09": [["1 200", "1200", "1.200"], ["350"]],
+  "bdd_10": [["12 livraisons", "douze livraisons", "12 colis"]],
+  "bdd_12": [["_le"]],
+  "bdd_15": [["380 ms", "380 millisecondes"], ["4 ms", "4 millisecondes"]]
+}

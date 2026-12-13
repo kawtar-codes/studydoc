@@ -3,6 +3,11 @@ import { openAsBlob } from 'node:fs';
 // The only module that talks to the RAG service (contract: RAG_SERVICE_GUIDE.md)
 
 const DEFAULT_TIMEOUT_MS = 120_000; // 120 s, agreed with the AI team
+// Indexing takes about 2 s per page and runs in the background (the upload is
+// already answered), so it may take longer. 280 s covers about 140 pages.
+// Not more than 300 s: Node's fetch gives up by itself after 300 s without
+// response headers, whatever the timeout set here.
+const DEFAULT_INDEX_TIMEOUT_MS = 280_000;
 const UNAVAILABLE_MESSAGE = "Service d'IA indisponible, réessayez plus tard";
 
 export class RagError extends Error {
@@ -25,7 +30,11 @@ function timeoutMs() {
   return Number(process.env.RAG_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS;
 }
 
-async function callRag(path, options = {}) {
+function indexTimeoutMs() {
+  return Number(process.env.RAG_INDEX_TIMEOUT_MS) || DEFAULT_INDEX_TIMEOUT_MS;
+}
+
+async function callRag(path, { timeout = timeoutMs(), ...options } = {}) {
   const method = options.method || 'GET';
   let res;
   let text;
@@ -33,7 +42,7 @@ async function callRag(path, options = {}) {
   try {
     res = await fetch(`${baseUrl()}${path}`, {
       ...options,
-      signal: AbortSignal.timeout(timeoutMs()),
+      signal: AbortSignal.timeout(timeout),
     });
     text = await res.text(); // inside the try: a timeout while reading is caught too
   } catch (err) {
@@ -72,7 +81,7 @@ export async function indexDocument({ documentId, filePath, originalName }) {
   const form = new FormData();
   form.append('documentId', String(documentId));
   form.append('file', await openAsBlob(filePath, { type: 'application/pdf' }), originalName);
-  return callRag('/index', { method: 'POST', body: form });
+  return callRag('/index', { method: 'POST', body: form, timeout: indexTimeoutMs() });
 }
 
 export const askQuestion = ({ documentId, question }) =>

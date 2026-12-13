@@ -1,0 +1,2 @@
+config,correctes,partielles,fausses,refus_abusifs,refus_abusifs_seuil,hs_refuses_llm,hs_refuses_systeme,hs_ok_apres_relecture,erreurs_refus_auto,erreurs_refus_relecture,reponses_avec_citation,citations_dans_contexte,citations_correctes,latence_moyenne,latence_moyenne_llm,latence_max,echecs_90s,cause_retrieval,cause_generation,cause_threshold
+e5-base__400__0,8,1,2,0,0,2,4,4,0,0,10,10,9,27.0,31.13,40.6,0,3,0,0

@@ -1,0 +1,4 @@
+config_a,config_b,a_meilleur,b_meilleur,egalite
+minilm__800__80,e5-base__800__80,0,3,3
+minilm__800__80,bge-m3__800__80,0,3,3
+e5-base__800__80,bge-m3__800__80,0,0,6

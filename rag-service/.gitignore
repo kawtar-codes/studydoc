@@ -1,0 +1,17 @@
+# Environnement virtuel et secrets
+venv/
+.env
+
+# Index vectoriels (générés, lourds)
+data/faiss_indexes/*
+!data/faiss_indexes/.gitkeep
+evaluation/eval_indexes/
+
+# PDF du corpus (on ne commite pas les documents)
+evaluation/dataset/pdfs/*.pdf
+
+# Fichiers temporaires Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/

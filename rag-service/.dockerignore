@@ -1,0 +1,14 @@
+# Only app/ and requirements-service.txt go into the image
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.streamlit/
+data/
+demo/
+evaluation/
+scripts/
+tests/
+*.md

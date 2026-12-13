@@ -85,7 +85,7 @@ Upload a PDF. `multipart/form-data` with two fields: **`courseId`** (one of
 the student's courses) and **`file`**. PDF only, 20 MB max.
 Answers **at once** with `201` and `status: "indexing"`. Express then sends
 the PDF to the RAG service in the background (same `/index` request as
-before, up to 120 s) and sets `status` to `ready` or `error`. The browser
+before, up to 280 s: about 2 s per page) and sets `status` to `ready` or `error`. The browser
 polls `GET /documents/:id` (or the list) every 3 s while a document is
 `indexing`. Indexing failures are not HTTP errors: they show up as
 `status: "error"` with an `errorMessage`.

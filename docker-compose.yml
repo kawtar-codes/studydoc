@@ -32,11 +32,61 @@ services:
       timeout: 5s
       retries: 10
 
+  # The AI team's RAG service (FastAPI + FAISS), see rag-service/README.md
+  rag-service:
+    build: ./rag-service
+    # Reachable from this machine only: the service has no login, anyone on
+    # the network could otherwise delete indexes. Express uses the name.
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Set OLLAMA_URL=http://host.docker.internal:11434 in a .env file next to
+      # this one to use an Ollama installed on your machine instead.
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+    volumes:
+      - rag_indexes:/data/faiss_indexes   # FAISS indexes, kept after a restart
+      - rag_models:/models                # embedding model, downloaded once
+    depends_on:
+      - ollama
+
+  # Local LLM server (CPU). Models are kept in the ollama_data volume.
+  ollama:
+    image: ollama/ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Runs once: downloads the LLM (about 2 GB the first time, then instant)
+  ollama-pull:
+    image: ollama/ollama
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["ollama", "pull", "qwen2.5:3b"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
+
+  # Fake AI service for quick tests without the real models:
+  #   docker compose --profile mock up -d mock-rag
+  # and RAG_URL=http://mock-rag:8000 in server/.env
   mock-rag:
     build: ./mock-rag
+    profiles: ["mock"]
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8001:8000"
 
 volumes:
   mongo_data:
   uploads_data:
+  rag_indexes:
+  rag_models:
+  ollama_data:

@@ -1,0 +1,604 @@
+[
+  {
+    "id": "reg_01",
+    "documentId": "reglement",
+    "question": "J'ai été malade trois jours. Une fois revenu à l'école, j'ai combien de temps pour donner mon certificat ?",
+    "reference_answer": "48 heures à compter du retour de l'étudiant, auprès du service de scolarité.",
+    "expected_pages": [
+      2
+    ],
+    "expected_passage": "dans un délai de 48 heures",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "dev",
+    "source": "Article 8",
+    "seen_during_dev": true
+  },
+  {
+    "id": "reg_02",
+    "documentId": "reglement",
+    "question": "Si j'arrive en cours avec 20 minutes de retard, est-ce que ça compte comme une absence ?",
+    "reference_answer": "Oui : un retard de plus de 15 minutes est considéré comme une absence.",
+    "expected_pages": [
+      2
+    ],
+    "expected_passage": "Un retard de plus de 15 minutes est considéré comme une absence",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "dev",
+    "source": "Article 7",
+    "seen_during_dev": true
+  },
+  {
+    "id": "reg_03",
+    "documentId": "reglement",
+    "question": "Combien de fois peut-on redoubler en cycle ingénieur, et que se passe-t-il si on échoue encore après avoir redoublé ?",
+    "reference_answer": "Une seule fois pendant le cycle ingénieur. Un étudiant qui ne valide pas son année après un redoublement est exclu de la filière, sur décision du jury d'année.",
+    "expected_pages": [
+      3,
+      4
+    ],
+    "expected_passage": "une seule fois pendant le cycle ingénieur",
+    "type": "answerable",
+    "category": "multi_pages",
+    "split": "dev",
+    "source": "Article 16 (à cheval sur les pages 3 et 4)",
+    "seen_during_dev": true
+  },
+  {
+    "id": "reg_04",
+    "documentId": "reglement",
+    "question": "Quelle est la meilleure note que je peux avoir à un module si je le valide au rattrapage ?",
+    "reference_answer": "12/20 : la note retenue est la meilleure des deux notes, plafonnée à 12 sur 20.",
+    "expected_pages": [
+      3
+    ],
+    "expected_passage": "la meilleure des deux notes, plafonnée à 12 sur 20",
+    "type": "answerable",
+    "category": "numerique",
+    "split": "dev",
+    "source": "Article 12",
+    "seen_during_dev": true
+  },
+  {
+    "id": "reg_05",
+    "documentId": "reglement",
+    "question": "Est-ce que je peux utiliser ChatGPT pour écrire une partie de mon rapport sans le mentionner ?",
+    "reference_answer": "Non. La reprise non citée de textes générés par des outils d'intelligence artificielle est un plagiat, assimilé à une fraude.",
+    "expected_pages": [
+      5
+    ],
+    "expected_passage": "la reprise non citée de textes générés par des outils d'intelligence artificielle",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "dev",
+    "source": "Article 26",
+    "seen_during_dev": true
+  },
+  {
+    "id": "reg_06",
+    "documentId": "reglement",
+    "question": "Combien de livres peut-on emprunter à la bibliothèque en même temps ?",
+    "reference_answer": "Au maximum 5 ouvrages simultanément, pour une durée de 15 jours.",
+    "expected_pages": [
+      4
+    ],
+    "expected_passage": "emprunter au maximum 5 ouvrages simultanément",
+    "type": "answerable",
+    "category": "fait_simple",
+    "split": "dev",
+    "source": "Article 22",
+    "seen_during_dev": true
+  },
+  {
+    "id": "reg_07",
+    "documentId": "reglement",
+    "question": "Ma soutenance de PFE va durer combien de temps en tout ?",
+    "reference_answer": "45 minutes : 20 minutes de présentation et 25 minutes de questions du jury.",
+    "expected_pages": [
+      4
+    ],
+    "expected_passage": "La soutenance dure 45 minutes",
+    "type": "answerable",
+    "category": "numerique",
+    "split": "dev",
+    "source": "Article 20",
+    "seen_during_dev": true
+  },
+  {
+    "id": "reg_08",
+    "documentId": "reglement",
+    "question": "Quelle note minimale faut-il pour valider un module, et pour valider le PFE ?",
+    "reference_answer": "12/20 dans les deux cas. Pour un module, il ne faut en plus aucune note éliminatoire (inférieure à 6/20).",
+    "expected_pages": [
+      3,
+      4
+    ],
+    "expected_passage": "Un module est validé lorsque sa note est supérieure ou égale à 12 sur 20",
+    "type": "answerable",
+    "category": "multi_pages",
+    "split": "test",
+    "source": "Articles 11 et 21",
+    "seen_during_dev": false
+  },
+  {
+    "id": "reg_09",
+    "documentId": "reglement",
+    "question": "Après la publication des résultats, j'ai combien de temps pour contester ma note d'examen ?",
+    "reference_answer": "Cinq jours ouvrables après l'affichage des résultats, par une réclamation écrite au chef de département.",
+    "expected_pages": [
+      3
+    ],
+    "expected_passage": "pendant les cinq jours ouvrables qui suivent l'affichage des résultats",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "dev",
+    "source": "Article 14",
+    "seen_during_dev": false
+  },
+  {
+    "id": "reg_10",
+    "documentId": "reglement",
+    "question": "Combien coûte le ticket au restaurant universitaire ?",
+    "reference_answer": "Je ne trouve pas cette information dans le document.",
+    "expected_pages": [],
+    "expected_passage": "",
+    "type": "out_of_scope",
+    "category": "hors_sujet_proche",
+    "split": "dev",
+    "source": "—",
+    "absent_keyword": "restaurant",
+    "seen_during_dev": true
+  },
+  {
+    "id": "reg_11",
+    "documentId": "reglement",
+    "question": "Quel est le montant des frais d'inscription pour une année ?",
+    "reference_answer": "Je ne trouve pas cette information dans le document.",
+    "expected_pages": [],
+    "expected_passage": "",
+    "type": "out_of_scope",
+    "category": "hors_sujet_proche",
+    "split": "test",
+    "source": "—",
+    "absent_keyword": "frais d'inscription",
+    "seen_during_dev": false
+  },
+  {
+    "id": "reg_12",
+    "documentId": "reglement",
+    "question": "Combien de jours durent les vacances de printemps ?",
+    "reference_answer": "Je ne trouve pas cette information dans le document.",
+    "expected_pages": [],
+    "expected_passage": "",
+    "type": "out_of_scope",
+    "category": "hors_sujet_proche",
+    "split": "test",
+    "source": "—",
+    "absent_keyword": "vacances",
+    "seen_during_dev": false
+  },
+  {
+    "id": "reg_13",
+    "documentId": "reglement",
+    "question": "Quelle est la capitale de l'Australie ?",
+    "reference_answer": "Je ne trouve pas cette information dans le document.",
+    "expected_pages": [],
+    "expected_passage": "",
+    "type": "out_of_scope",
+    "category": "hors_sujet_lointain",
+    "split": "dev",
+    "source": "—",
+    "absent_keyword": "Australie",
+    "seen_during_dev": false
+  },
+  {
+    "id": "reg_14",
+    "documentId": "reglement",
+    "question": "J'ai rendu un livre à la bibliothèque avec 10 jours de retard. Je dois payer combien ?",
+    "reference_answer": "2 dirhams par jour et par ouvrage, soit 20 dirhams pour un livre rendu avec 10 jours de retard.",
+    "expected_pages": [
+      4
+    ],
+    "expected_passage": "une pénalité de 2 dirhams par jour et par ouvrage",
+    "type": "answerable",
+    "category": "numerique",
+    "split": "test",
+    "source": "Article 23",
+    "seen_during_dev": false
+  },
+  {
+    "id": "reg_15",
+    "documentId": "reglement",
+    "question": "Je commence mon stage lundi prochain et je n'ai encore rien signé avec l'entreprise. Est-ce que c'est un problème ?",
+    "reference_answer": "Oui. Tout stage doit faire l'objet d'une convention signée par l'étudiant, l'organisme d'accueil et le directeur de l'École au moins 10 jours avant le début du stage ; un stage effectué sans convention signée ne peut pas être validé.",
+    "expected_pages": [
+      4
+    ],
+    "expected_passage": "au moins 10 jours avant le début du stage",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "test",
+    "source": "Article 19",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_01",
+    "documentId": "cours_bdd",
+    "question": "J'étais malade le jour d'un quiz de TP et j'ai un certificat. Est-ce que je pourrai le repasser ?",
+    "reference_answer": "Non, il n'y a pas de rattrapage des quiz. Le quiz est neutralisé : la note de quiz est calculée sur les trois autres quiz.",
+    "expected_pages": [
+      5,
+      20
+    ],
+    "expected_passage": "Un quiz manqué pour une absence justifiée est neutralisé",
+    "type": "answerable",
+    "category": "multi_pages",
+    "split": "dev",
+    "source": "Section 1.4 + Annexe C (FAQ)",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_02",
+    "documentId": "cours_bdd",
+    "question": "J'ai raté le contrôle écrit pour une raison valable. Qu'est-ce qui se passe pour moi ?",
+    "reference_answer": "L'étudiant passe un CC de rattrapage le mardi 10 novembre 2026. S'il manque aussi ce rattrapage, la note du CC est remplacée par celle de l'examen final.",
+    "expected_pages": [
+      5,
+      19,
+      21
+    ],
+    "expected_passage": "l'étudiant passe un CC de rattrapage le mardi 10 novembre 2026",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "dev",
+    "source": "Section 1.4 + Annexe A (calendrier) + Annexe C (FAQ)",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_03",
+    "documentId": "cours_bdd",
+    "question": "Est-ce que j'ai le droit d'apporter une feuille de résumé le jour de l'examen final ?",
+    "reference_answer": "Non. La fiche mémo manuscrite A4 recto n'est autorisée qu'au contrôle continu ; l'examen final se passe sans aucun document.",
+    "expected_pages": [
+      21
+    ],
+    "expected_passage": "La fiche mémo manuscrite A4 recto n'est autorisée qu'au contrôle continu",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "dev",
+    "source": "Annexe C (FAQ)",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_04",
+    "documentId": "cours_bdd",
+    "question": "Pendant les petits tests sur ordinateur au début des TP, on a le droit de consulter quoi ?",
+    "reference_answer": "La documentation officielle de PostgreSQL est autorisée, mais pas les notes personnelles ni les outils d'intelligence artificielle.",
+    "expected_pages": [
+      5
+    ],
+    "expected_passage": "la documentation officielle de PostgreSQL est autorisée",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "test",
+    "source": "Section 1.4",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_05",
+    "documentId": "cours_bdd",
+    "question": "Quelle note minimum faut-il à l'examen final pour ne pas être éliminé, et que se passe-t-il en dessous ?",
+    "reference_answer": "6/20. En dessous, le module n'est pas validé, quelle que soit la moyenne, et l'étudiant est convoqué à la session de rattrapage.",
+    "expected_pages": [
+      4,
+      5
+    ],
+    "expected_passage": "la note de l'examen final est supérieure ou égale à 6/20",
+    "type": "answerable",
+    "category": "multi_pages",
+    "split": "test",
+    "source": "Section 1.3 (à cheval sur les pages 4 et 5)",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_06",
+    "documentId": "cours_bdd",
+    "question": "Notre groupe a rendu le premier livrable du projet avec 2 jours de retard. Ça nous coûte combien de points ?",
+    "reference_answer": "2 points par jour de retard sur la note du jalon, soit 4 points. Au-delà de 3 jours de retard, le jalon est noté 0.",
+    "expected_pages": [
+      6
+    ],
+    "expected_passage": "une pénalité de 2 points par jour de retard",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "dev",
+    "source": "Section 1.5 (Retards)",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_07",
+    "documentId": "cours_bdd",
+    "question": "Combien de véhicules sont rattachés à l'entrepôt de Berrechid ?",
+    "reference_answer": "5 véhicules.",
+    "expected_pages": [
+      14
+    ],
+    "expected_passage": "Berrechid (zone industrielle) 27 900 2,8 % 5",
+    "type": "answerable",
+    "category": "tableau",
+    "split": "dev",
+    "source": "Section 7.3 (tableau des chiffres 2025, colonne « Véhicules rattachés »)",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_08",
+    "documentId": "cours_bdd",
+    "question": "Combien de livraisons l'entrepôt de Marrakech a-t-il faites en 2025 ?",
+    "reference_answer": "17 300 livraisons, avec un taux de retard de 4,3 %.",
+    "expected_pages": [
+      14
+    ],
+    "expected_passage": "Marrakech 17 300 4,3 %",
+    "type": "answerable",
+    "category": "tableau",
+    "split": "dev",
+    "source": "Section 7.3 (tableau des chiffres 2025)",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_09",
+    "documentId": "cours_bdd",
+    "question": "Combien de clients a l'entreprise de l'étude de cas, et combien de livraisons fait-elle par jour ?",
+    "reference_answer": "Environ 1 200 clients actifs, dont 74 clients Premium, et en moyenne 350 livraisons par jour ouvré.",
+    "expected_pages": [
+      7,
+      8
+    ],
+    "expected_passage": "environ 1 200 clients actifs",
+    "type": "answerable",
+    "category": "multi_pages",
+    "split": "dev",
+    "source": "Section 2.4 (à cheval sur les pages 7 et 8)",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_10",
+    "documentId": "cours_bdd",
+    "question": "Chez TransAtlas, combien de colis un livreur peut-il déposer au maximum dans une journée ?",
+    "reference_answer": "12 livraisons par jour au maximum pour un chauffeur (règle RG4).",
+    "expected_pages": [
+      8,
+      9,
+      16
+    ],
+    "expected_passage": "Un chauffeur ne peut pas effectuer plus de 12 livraisons par jour",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "dev",
+    "source": "Section 2.4 (RG4) + Section 3.3 + Section 9.3",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_11",
+    "documentId": "cours_bdd",
+    "question": "Un client de TransAtlas annule sa commande deux jours après l'avoir passée. Est-ce qu'il doit payer quelque chose ?",
+    "reference_answer": "Oui. Au-delà de 24 heures après la création de la commande, des frais d'annulation de 15 % du montant hors taxes sont facturés (RG7).",
+    "expected_pages": [
+      8,
+      14
+    ],
+    "expected_passage": "des frais d'annulation de 15 % du montant hors taxes sont facturés",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "test",
+    "source": "Section 2.4 (RG7) + Section 7.5",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_12",
+    "documentId": "cours_bdd",
+    "question": "Comment doit se terminer le nom d'une colonne qui contient une date dans le projet ?",
+    "reference_answer": "Par _le (par exemple cree_le, livree_le, prevue_le).",
+    "expected_pages": [
+      10
+    ],
+    "expected_passage": "Les colonnes de date ou d'horodatage se terminent par _le",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "dev",
+    "source": "Section 4.4",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_13",
+    "documentId": "cours_bdd",
+    "question": "Si je ne respecte pas les règles pour nommer mes tables et colonnes, je peux perdre combien de points au maximum ?",
+    "reference_answer": "1 point par type d'erreur de nommage, avec un retrait maximal de 3 points sur la note du jalon J2.",
+    "expected_pages": [
+      10,
+      20
+    ],
+    "expected_passage": "avec un retrait maximal de 3 points sur la note du jalon",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "test",
+    "source": "Section 4.4 + Annexe B (barème)",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_14",
+    "documentId": "cours_bdd",
+    "question": "Après le problème du chauffeur affecté deux fois en même temps, quelle solution TransAtlas a-t-elle choisie et pourquoi ?",
+    "reference_answer": "Exécuter la procédure d'affectation au niveau d'isolation SERIALIZABLE (plutôt que SELECT ... FOR UPDATE), parce que c'est plus simple à vérifier.",
+    "expected_pages": [
+      16,
+      17
+    ],
+    "expected_passage": "TransAtlas a retenu la seconde solution, plus simple à vérifier",
+    "type": "answerable",
+    "category": "multi_pages",
+    "split": "test",
+    "source": "Section 9.3 (à cheval sur les pages 16 et 17)",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_15",
+    "documentId": "cours_bdd",
+    "question": "Grâce à l'index ajouté chez TransAtlas, la requête des livraisons du jour d'un chauffeur est passée de combien à combien de temps ?",
+    "reference_answer": "De 380 ms (parcours séquentiel) à 4 ms (avec l'index composé sur id_chauffeur et prevue_le).",
+    "expected_pages": [
+      17
+    ],
+    "expected_passage": "elle prenait 380 ms avec un parcours séquentiel",
+    "type": "answerable",
+    "category": "numerique",
+    "split": "dev",
+    "source": "Section 10.2",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_16",
+    "documentId": "cours_bdd",
+    "question": "J'ai déjà MySQL sur mon PC, est-ce que je peux l'utiliser pour faire le projet ?",
+    "reference_answer": "Non. Le SGBD imposé est PostgreSQL 16 : un projet réalisé avec MySQL, SQLite ou un SGBD NoSQL n'est pas accepté.",
+    "expected_pages": [
+      5,
+      6
+    ],
+    "expected_passage": "un projet réalisé avec MySQL, SQLite ou un SGBD NoSQL n'est pas accepté",
+    "type": "answerable",
+    "category": "reformulee",
+    "split": "test",
+    "source": "Section 1.5 + Section 1.6 (le projet utilise le serveur PostgreSQL 16)",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_17",
+    "documentId": "cours_bdd",
+    "question": "Sur quel port faut-il se connecter au serveur PostgreSQL de l'école ?",
+    "reference_answer": "Sur le port 5433 (et non 5432), serveur pg-atlas.",
+    "expected_pages": [
+      6
+    ],
+    "expected_passage": "sur le port 5433",
+    "type": "answerable",
+    "category": "fait_simple",
+    "split": "test",
+    "source": "Section 1.6",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_18",
+    "documentId": "cours_bdd",
+    "question": "Le service comptabilité de TransAtlas peut-il modifier les commandes dans la base ?",
+    "reference_answer": "Non. Le rôle role_comptable a seulement le droit SELECT sur ta_client, ta_commande et ta_ligne_commande, sans aucun droit de modification.",
+    "expected_pages": [
+      18
+    ],
+    "expected_passage": "SELECT sur ta_client, ta_commande et ta_ligne_commande ; aucun droit de modification",
+    "type": "answerable",
+    "category": "tableau",
+    "split": "test",
+    "source": "Section 11.2 (tableau des rôles)",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_19",
+    "documentId": "cours_bdd",
+    "question": "Dans quelle salle se passe l'examen final du module ?",
+    "reference_answer": "Je ne trouve pas cette information dans le document.",
+    "expected_pages": [],
+    "expected_passage": "",
+    "type": "out_of_scope",
+    "category": "hors_sujet_proche",
+    "split": "dev",
+    "source": "—",
+    "absent_keyword": "salle d'examen",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_20",
+    "documentId": "cours_bdd",
+    "question": "Quel est le chiffre d'affaires de TransAtlas en 2025 ?",
+    "reference_answer": "Je ne trouve pas cette information dans le document.",
+    "expected_pages": [],
+    "expected_passage": "",
+    "type": "out_of_scope",
+    "category": "hors_sujet_proche",
+    "split": "dev",
+    "source": "—",
+    "absent_keyword": "chiffre d'affaires",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_21",
+    "documentId": "cours_bdd",
+    "question": "Combien TransAtlas fait-elle payer une livraison à ses clients ?",
+    "reference_answer": "Je ne trouve pas cette information dans le document.",
+    "expected_pages": [],
+    "expected_passage": "",
+    "type": "out_of_scope",
+    "category": "hors_sujet_proche",
+    "split": "dev",
+    "source": "—",
+    "absent_keyword": "tarif",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_22",
+    "documentId": "cours_bdd",
+    "question": "Comment s'appelle le directeur général de TransAtlas ?",
+    "reference_answer": "Je ne trouve pas cette information dans le document.",
+    "expected_pages": [],
+    "expected_passage": "",
+    "type": "out_of_scope",
+    "category": "hors_sujet_proche",
+    "split": "test",
+    "source": "—",
+    "absent_keyword": "directeur",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_23",
+    "documentId": "cours_bdd",
+    "question": "Combien d'étudiants sont inscrits au module BDR cette année ?",
+    "reference_answer": "Je ne trouve pas cette information dans le document.",
+    "expected_pages": [],
+    "expected_passage": "",
+    "type": "out_of_scope",
+    "category": "hors_sujet_proche",
+    "split": "dev",
+    "source": "—",
+    "absent_keyword": "inscrits",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_24",
+    "documentId": "cours_bdd",
+    "question": "Quelle est la recette du tajine aux pruneaux ?",
+    "reference_answer": "Je ne trouve pas cette information dans le document.",
+    "expected_pages": [],
+    "expected_passage": "",
+    "type": "out_of_scope",
+    "category": "hors_sujet_lointain",
+    "split": "dev",
+    "source": "—",
+    "absent_keyword": "tajine",
+    "seen_during_dev": false
+  },
+  {
+    "id": "bdd_25",
+    "documentId": "cours_bdd",
+    "question": "Quel pays a gagné la Coupe du monde de football en 2022 ?",
+    "reference_answer": "Je ne trouve pas cette information dans le document.",
+    "expected_pages": [],
+    "expected_passage": "",
+    "type": "out_of_scope",
+    "category": "hors_sujet_lointain",
+    "split": "test",
+    "source": "—",
+    "absent_keyword": "football",
+    "seen_during_dev": false
+  }
+]
