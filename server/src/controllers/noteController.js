@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import Note from '../models/Note.js';
+import Message from '../models/Message.js';
 import { findOwnCourse } from './courseController.js';
 import { readSourceLink } from '../services/sourceLink.js';
 import { httpError } from '../utils/httpError.js';
@@ -41,13 +42,41 @@ export async function listNotes(req, res) {
   res.json(notes);
 }
 
+const MAX_SOURCE_MESSAGES = 100;
+
+// A note built from several turns of a conversation: { origin: 'conversation',
+// documentId, messageIds: [...] }. Every message must be the student's own
+// and about that document.
+async function readConversationSource(body, userId, documentId) {
+  if (body.origin === undefined) return {};
+  if (body.origin !== 'conversation') {
+    throw httpError(400, 'Origine de note inconnue.', 'VALIDATION_ERROR');
+  }
+  if (!documentId) {
+    throw httpError(400, 'Une note de conversation doit indiquer son document.', 'DOCUMENT_REQUIRED');
+  }
+  const ids = body.messageIds;
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > MAX_SOURCE_MESSAGES) {
+    throw httpError(400, 'Choisissez au moins une question de la conversation.', 'MESSAGES_REQUIRED');
+  }
+  const unique = [...new Set(ids.map(String))];
+  if (!unique.every((id) => mongoose.isValidObjectId(id))) {
+    throw httpError(400, 'Identifiant de message invalide.', 'INVALID_ID');
+  }
+  const found = await Message.countDocuments({ _id: { $in: unique }, owner: userId, documentId });
+  if (found !== unique.length) throw httpError(404, 'Question introuvable.', 'MESSAGE_NOT_FOUND');
+  return { origin: 'conversation', sourceMessages: unique };
+}
+
 // POST /api/notes   { courseId, title, body?, documentId?, page?, messageId? }
+//               or  { courseId, title, body, documentId, origin: 'conversation', messageIds }
 export async function createNote(req, res) {
   const body = req.body ?? {};
   const course = await findOwnCourse(body.courseId, req.userId);
   const fields = readText(body, false);
   const link = await readSourceLink(body, req.userId, course._id);
-  const note = await Note.create({ owner: req.userId, course: course._id, ...fields, ...link });
+  const conversation = await readConversationSource(body, req.userId, link.document);
+  const note = await Note.create({ owner: req.userId, course: course._id, ...fields, ...link, ...conversation });
   await note.populate('document', 'originalName');
   res.status(201).json(note);
 }

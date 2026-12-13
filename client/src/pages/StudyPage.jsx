@@ -1,16 +1,18 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Layers, NotebookPen } from 'lucide-react'
 import { getDocument } from '../api/documents.js'
 import { askQuestion, listMessages } from '../api/messages.js'
 import { useAuth } from '../auth/useAuth.js'
 import { useCourses } from '../courses/useCourses.js'
 import AnswerActions from '../components/AnswerActions.jsx'
 import ChatTurn from '../components/ChatTurn.jsx'
+import ConversationDraftDialog from '../components/ConversationDraftDialog.jsx'
 import QuestionForm from '../components/QuestionForm.jsx'
 import SourcesToggle from '../components/SourcesToggle.jsx'
 import { courseStyle } from '../utils/courseColors.js'
 import { formatPages } from '../utils/format.js'
+import { usableTurns } from '../utils/fromConversation.js'
 import './StudyPage.css'
 
 // PDF.js is large: loaded only when a document is opened
@@ -54,6 +56,8 @@ export default function StudyPage() {
   const [jump, setJump] = useState(0)
   // Narrow screens show one pane at a time
   const [pane, setPane] = useState('chat')
+  // 'note' or 'set': turning the conversation into study material
+  const [drafting, setDrafting] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -242,6 +246,19 @@ export default function StudyPage() {
             <h2 className="chat-header-title">Assistant StudyDoc</h2>
             <SourcesToggle />
           </div>
+          {usableTurns(messages).length > 0 && (
+            <div className="chat-tools" role="group" aria-label="Créer à partir de la conversation">
+              <span className="chat-tools-label">Depuis la conversation :</span>
+              <button type="button" className="btn btn-quiet-neutral btn-sm" onClick={() => setDrafting('note')}>
+                <NotebookPen size={15} aria-hidden="true" />
+                Note
+              </button>
+              <button type="button" className="btn btn-quiet-neutral btn-sm" onClick={() => setDrafting('set')}>
+                <Layers size={15} aria-hidden="true" />
+                Série de révision
+              </button>
+            </div>
+          )}
           <div className="chat-scroll" ref={logRef}>
             {doc.status === 'error' && (
               <div className="chat-notice chat-notice--error" role="status">
@@ -313,6 +330,15 @@ export default function StudyPage() {
           )}
         </section>
       </div>
+
+      <ConversationDraftDialog
+        open={drafting !== null}
+        mode={drafting}
+        onClose={() => setDrafting(null)}
+        messages={messages}
+        doc={doc}
+        courseId={courseId}
+      />
     </div>
   )
 }
