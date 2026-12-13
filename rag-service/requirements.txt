@@ -1,0 +1,38 @@
+# PyTorch en version CPU (pas de GPU) : on ajoute l'index officiel PyTorch CPU
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+
+# LangChain
+langchain==1.5.2
+langchain-community==0.4.2
+langchain-text-splitters==1.2.0
+langchain-huggingface==1.3.0
+langchain-ollama==1.2.0
+
+# PDF, embeddings, base vectorielle
+pymupdf==2.2
+sentence-transformers==6.3.0
+faiss-cpu==1.16.0
+
+# API
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.14.4
+python-multipart==0.0.34
+
+# Interface de démonstration
+streamlit==1.68.0
+requests==2.34.2
+
+# Évaluation
+pandas==3.1.1
+matplotlib==3.11.2
+jupyter==1.1.1
+PyYAML==6.0.4
+openpyxl==3.1.5
+reportlab==5.1.2      # génération du PDF fictif du corpus (scripts/generate_cours_bdd.py)
+
+# Divers
+python-dotenv==1.2.4
+pytest==9.2.0
+httpx==0.29.0

@@ -1,0 +1,484 @@
+Sorties brutes des essais de la phase 4 (try_phase4.py) — 27/11/2026
+
+Copie exacte des sorties du terminal, telles qu'envoyées pendant le développement.
+Matériel : Intel Core i7-8665U, 16 Go RAM, sans GPU. Paramètres LLM : temperature 0.2, sans seed.
+
+================================================================================
+## 1. Mistral 7B, top_k 4, citations [Page X] — vers 21h
+================================================================================
+PS C:\Users\Lenovo\studydoc-rag> (Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& c:\Users\Lenovo\studydoc-rag\venv\Scripts\Activate.ps1)
+(venv) PS C:\Users\Lenovo\studydoc-rag> cd C:\Users\Lenovo\studydoc-rag
+>> venv\Scripts\activate
+(venv) PS C:\Users\Lenovo\studydoc-rag> python -m pytest -q tests
+.............................................                                                                                       [100%]
+============================================================ warnings summary ============================================================
+app\rag\loader.py:2
+  C:\Users\Lenovo\studydoc-rag\app\rag\loader.py:2: DeprecationWarning: `langchain-community` is being sunset and is no longer actively maintained. See https://github.com/langchain-ai/langchain-community/issues/674 for details and migration guidance toward standalone integration packages.
+    from langchain_community.document_loaders import PyMuPDFLoader
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+45 passed, 1 warning in 63.91s (0:01:03)
+(venv) PS C:\Users\Lenovo\studydoc-rag> ollama list
+NAME              ID              SIZE      MODIFIED     
+mistral:latest    6577803aa9a0    4.4 GB    26 hours ago    
+(venv) PS C:\Users\Lenovo\studydoc-rag> python scripts/try_phase4.py
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████| 199/199 [00:00<00:00, 1268.15it/s]
+Indexé : 5 pages, 17 chunks en 22733 ms
+LLM : mistral (température 0.2) | seuil 0.3
+Préchauffage de Mistral... ok
+
+==========================================================================================
+Q1. J'ai combien de temps pour justifier une absence ?   [attendu : page 2]
+  ERREUR LLM_UNAVAILABLE : Ollama n'a pas répondu en moins de 90 s (modèle en cours de chargement ou machine trop chargée).
+==========================================================================================
+Q2. Un retard de 20 minutes compte comme quoi ?   [attendu : page 2]
+  ERREUR LLM_UNAVAILABLE : Ollama n'a pas répondu en moins de 90 s (modèle en cours de chargement ou machine trop chargée).
+==========================================================================================
+Q3. Quelle est la note maximale après un rattrapage ?   [attendu : page 3]
+  ERREUR LLM_UNAVAILABLE : Ollama n'a pas répondu en moins de 90 s (modèle en cours de chargement ou machine trop chargée).
+==========================================================================================
+Q4. Combien de fois peut-on redoubler en cycle ingénieur ?   [attendu : page 3]
+  ERREUR LLM_UNAVAILABLE : Ollama n'a pas répondu en moins de 90 s (modèle en cours de chargement ou machine trop chargée).
+==========================================================================================
+Q5. Combien de livres puis-je emprunter ?   [attendu : page 4]
+  ERREUR LLM_UNAVAILABLE : Ollama n'a pas répondu en moins de 90 s (modèle en cours de chargement ou machine trop chargée).
+==========================================================================================
+Q6. Combien de temps dure la soutenance du PFE ?   [attendu : page 4]
+  ERREUR LLM_UNAVAILABLE : Ollama n'a pas répondu en moins de 90 s (modèle en cours de chargement ou machine trop chargée).
+==========================================================================================
+Q7. Que risque-t-on si on utilise ChatGPT sans le citer dans un rapport ?   [attendu : page 5]
+  ERREUR LLM_UNAVAILABLE : Ollama n'a pas répondu en moins de 90 s (modèle en cours de chargement ou machine trop chargée).
+==========================================================================================
+Q8. Quel est le prix du ticket du restaurant universitaire ?   [attendu : hors sujet (REFUS attendu)]
+Réponse : Je ne trouve pas cette information dans le document.
+  refused        : True (threshold)
+  pages citées   : []
+  pages sources  : []
+  citations      : — (LLM non appelé)
+  durée          : 3.5 s
+==========================================================================================
+RÉSUMÉ
+  Questions traitées             : 1 / 8
+  Refus (seuil / LLM)            : 1 / 0
+  Refus partiels                 : 0
+  Réponses sans citation         : 0 / 0
+  Réponses avec citation invalide: 0 / 0
+(venv) PS C:\Users\Lenovo\studydoc-rag> 
+(venv) PS C:\Users\Lenovo\studydoc-rag> 
+================================================================================
+## 2. Mesure de vitesse de Mistral (ollama --verbose) + téléchargement des modèles 3B — vers 22h45
+================================================================================
+(venv) PS C:\Users\Lenovo\studydoc-rag> ollama run mistral --verbose "Explique en 3 phrases ce qu'est un règlement intérieur."
+ Un règlement intérieur est un ensemble de règles et de directives définies par une organisation ou une entreprise pour réguler les 
+relations entre ses membres, établir des normes de comportement, préserver la culture organisatrice et assurer l'efficacité de la 
+gestion.
+
+total duration:       28.7160607s
+load duration:        15.1282ms
+prompt eval count:    22 token(s)
+prompt eval cached:   3 token(s)
+prompt eval duration: 4.902734s
+prompt eval rate:     3.88 tokens/s
+eval count:           68 token(s)
+eval duration:        23.596723s
+eval rate:            2.88 tokens/s     ollama pull qwen2.5:3b
+>> ollama pull llama3.2:3bstudydoc-rag> 
+pulling manifest 
+pulling 5ee4f07cdb9b: 100% ▕█████████████████████████████████████████████████████████████████████████████▏ 1.9 GB                         
+pulling b5c0e5cf74cf: 100% ▕█████████████████████████████████████████████████████████████████████████████▏ 7.4 KB                         
+pulling 161ddde4c9cd: 100% ▕█████████████████████████████████████████████████████████████████████████████▏  487 B                         
+verifying sha256 digest 
+writing manifest 
+success 
+pulling manifest 
+pulling dde5aa3fc5ff: 100% ▕█████████████████████████████████████████████████████████████████████████████▏ 2.0 GB                         
+pulling 34bb5ab01051: 100% ▕█████████████████████████████████████████████████████████████████████████████▏  561 B                         
+verifying sha256 digest 
+writing manifest 
+success 
+================================================================================
+## 3. Comparaison de vitesse des trois modèles (ollama --verbose), chargeur branché — vers 22h55
+================================================================================
+Prompt : "Explique en 3 phrases ce qu'est un règlement intérieur."
+
+qwen2.5:3b
+  load duration:        12.9917818s
+  prompt eval count:    45 token(s)
+  prompt eval rate:     20.03 tokens/s
+  eval count:           103 token(s)
+  eval rate:            7.91 tokens/s
+  Réponse : définition correcte (document qui détaille les règles, politiques et processus internes d'une organisation).
+
+llama3.2:3b
+  load duration:        8.6668046s
+  prompt eval count:    41 token(s)
+  prompt eval rate:     17.38 tokens/s
+  eval count:           109 token(s)
+  eval rate:            6.65 tokens/s
+  Réponse : définition incorrecte (« convention ou norme imposée par un particulier, dans une relation personnelle ou professionnelle »).
+
+mistral (7B)
+  load duration:        22.6087409s
+  prompt eval count:    22 token(s)
+  prompt eval rate:     6.16 tokens/s
+  eval count:           77 token(s)
+  eval rate:            2.99 tokens/s
+  Réponse : définition correcte.
+
+================================================================================
+## 4. qwen2.5:3b, citations [Page X] : top_k 4 puis top_k 3 — vers 23h05
+================================================================================
+(venv) PS C:\Users\Lenovo\studydoc-rag> cd C:\Users\Lenovo\studydoc-rag
+>> venv\Scripts\activate
+>> 
+>> # qwen2.5:3b, top_k 4
+>> python scripts/try_phase4.py --model qwen2.5:3b --top-k 4
+>> 
+>> # qwen2.5:3b, top_k 3
+>> python scripts/try_phase4.py --model qwen2.5:3b --top-k 3
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████| 199/199 [00:00<00:00, 1933.99it/s]
+Indexé : 5 pages, 17 chunks en 18515 ms
+LLM : qwen2.5:3b (température 0.2) | top_k 4 | seuil 0.3 | timeout 90 s
+Préchauffage de qwen2.5:3b... ok
+
+==========================================================================================
+Q1. J'ai combien de temps pour justifier une absence ?   [attendu : page 2]
+Réponse : Vous avez jusqu'à 48 heures à compter du retour de l'étudiant pour justifier une absence. [Page 2]
+  refused        : False
+  pages citées   : [2]
+  pages sources  : [2, 3, 3, 4]
+  citations      : valides
+  durée          : 46.3 s
+==========================================================================================
+Q2. Un retard de 20 minutes compte comme quoi ?   [attendu : page 2]
+Réponse : Un retard de 20 minutes compte comme une absence [Page 3].
+  refused        : False
+  pages citées   : [3]
+  pages sources  : [2, 4, 3, 3]
+  citations      : valides
+  durée          : 30.4 s
+==========================================================================================
+Q3. Quelle est la note maximale après un rattrapage ?   [attendu : page 3]
+Réponse : [Page 3] La note retenue après rattrapage est la meilleure des deux notes, plafonnée à 12 sur 20.
+  refused        : False
+  pages citées   : [3]
+  pages sources  : [3, 4, 3, 4]
+  citations      : valides
+  durée          : 43.8 s
+Citations invalides [17] (pages récupérées : [2, 3, 4])
+==========================================================================================
+Q4. Combien de fois peut-on redoubler en cycle ingénieur ?   [attendu : page 3]
+Réponse : Le règlement ne précise pas combien de fois un étudiant peut redoubler en cycle ingénieur. [Page 17]
+  refused        : False
+  pages citées   : [17]
+  pages sources  : [4, 2, 4, 3]
+  citations      : INVALIDES : [17]
+  durée          : 43.8 s
+==========================================================================================
+Q5. Combien de livres puis-je emprunter ?   [attendu : page 4]
+Réponse : Vous pouvez emprunter jusqu'à 5 livres simultanément. [Page 4]
+  refused        : False
+  pages citées   : [4]
+  pages sources  : [4, 4, 5, 2]
+  citations      : valides
+  durée          : 31.3 s
+==========================================================================================
+Q6. Combien de temps dure la soutenance du PFE ?   [attendu : page 4]
+Réponse : La soutenance du PFE dure 45 minutes : 20 minutes de présentation et 25 minutes de questions du jury. [Page 4]
+  refused        : False
+  pages citées   : [4]
+  pages sources  : [4, 4, 3, 2]
+  citations      : valides
+  durée          : 45.4 s
+==========================================================================================
+Q7. Que risque-t-on si on utilise ChatGPT sans le citer dans un rapport ?   [attendu : page 5]
+Réponse : Je ne trouve pas cette information dans le document.
+  refused        : True (llm)
+  pages citées   : []
+  pages sources  : []
+  citations      : AUCUNE citation
+  durée          : 40.3 s
+==========================================================================================
+Q8. Quel est le prix du ticket du restaurant universitaire ?   [attendu : hors sujet (REFUS attendu)]
+Réponse : Je ne trouve pas cette information dans le document.
+  refused        : True (threshold)
+  pages citées   : []
+  pages sources  : []
+  citations      : — (LLM non appelé)
+  durée          : 0.0 s
+==========================================================================================
+RÉSUMÉ
+  Questions traitées             : 8 / 8  (erreurs LLM : 0)
+  Refus (seuil / LLM)            : 1 / 1
+  Refus partiels                 : 0
+  Réponses sans citation         : 0 / 6
+  Réponses avec citation invalide: 1 / 6
+  Durée moyenne (avec LLM)       : 40.2 s
+  Durée maximum (avec LLM)       : 46.3 s
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████| 199/199 [00:00<00:00, 2317.73it/s]
+Indexé : 5 pages, 17 chunks en 21863 ms
+LLM : qwen2.5:3b (température 0.2) | top_k 3 | seuil 0.3 | timeout 90 s
+Préchauffage de qwen2.5:3b... ok
+
+==========================================================================================
+Q1. J'ai combien de temps pour justifier une absence ?   [attendu : page 2]
+Réponse : Vous avez un délai de 48 heures à compter du retour de l'étudiant pour justifier une absence. [Page 3]
+  refused        : False
+  pages citées   : [3]
+  pages sources  : [2, 3, 3]
+  citations      : valides
+  durée          : 7.8 s
+==========================================================================================
+Q2. Un retard de 20 minutes compte comme quoi ?   [attendu : page 2]
+Réponse : Un retard de 20 minutes compte comme une absence. [Page 4]
+  refused        : False
+  pages citées   : [4]
+  pages sources  : [2, 4, 3]
+  citations      : valides
+  durée          : 6.3 s
+==========================================================================================
+Q3. Quelle est la note maximale après un rattrapage ?   [attendu : page 3]
+Réponse : [Page 4] La note retenue après rattrapage est la meilleure des deux notes, plafonnée à 12 sur 20.
+  refused        : False
+  pages citées   : [4]
+  pages sources  : [3, 4, 3]
+  citations      : valides
+  durée          : 8.8 s
+==========================================================================================
+Q4. Combien de fois peut-on redoubler en cycle ingénieur ?   [attendu : page 3]
+Réponse : Article 17 du règlement intérieur stipule que la redoublement est exclu de la filière, sur décision du jury d'année. [Page 4]
+  refused        : False
+  pages citées   : [4]
+  pages sources  : [4, 2, 4]
+  citations      : valides
+  durée          : 10.3 s
+==========================================================================================
+Q5. Combien de livres puis-je emprunter ?   [attendu : page 4]
+Réponse : Vous pouvez emprunter jusqu'à 5 livres simultanément. [Page 4]
+  refused        : False
+  pages citées   : [4]
+  pages sources  : [4, 4, 5]
+  citations      : valides
+  durée          : 8.0 s
+==========================================================================================
+Q6. Combien de temps dure la soutenance du PFE ?   [attendu : page 4]
+Réponse : La soutenance du PFE dure 45 minutes. [Page 4]
+  refused        : False
+  pages citées   : [4]
+  pages sources  : [4, 4, 3]
+  citations      : valides
+  durée          : 6.8 s
+==========================================================================================
+Q7. Que risque-t-on si on utilise ChatGPT sans le citer dans un rapport ?   [attendu : page 5]
+Réponse : Je ne trouve pas cette information dans le document.
+  refused        : True (llm)
+  pages citées   : []
+  pages sources  : []
+  citations      : AUCUNE citation
+  durée          : 5.7 s
+==========================================================================================
+Q8. Quel est le prix du ticket du restaurant universitaire ?   [attendu : hors sujet (REFUS attendu)]
+Réponse : Je ne trouve pas cette information dans le document.
+  refused        : True (threshold)
+  pages citées   : []
+  pages sources  : []
+  citations      : — (LLM non appelé)
+  durée          : 0.1 s
+==========================================================================================
+RÉSUMÉ
+  Questions traitées             : 8 / 8  (erreurs LLM : 0)
+  Refus (seuil / LLM)            : 1 / 1
+  Refus partiels                 : 0
+  Réponses sans citation         : 0 / 6
+  Réponses avec citation invalide: 0 / 6
+  Durée moyenne (avec LLM)       : 7.6 s
+  Durée maximum (avec LLM)       : 10.3 s
+(venv) PS C:\Users\Lenovo\studydoc-rag>
+================================================================================
+## 5. qwen2.5:3b, top_k 4 : citation_mode page puis source — vers 23h20
+================================================================================
+(venv) PS C:\Users\Lenovo\studydoc-rag> cd C:\Users\Lenovo\studydoc-rag
+>> venv\Scripts\activate
+>> 
+>> # top_k 4, prompt v1 (citations [Page X])
+>> python scripts/try_phase4.py --model qwen2.5:3b --top-k 4 --citation-mode page
+>> 
+>> # top_k 4, prompt v2 (citations [Source N] converties en [Page X])
+>> python scripts/try_phase4.py --model qwen2.5:3b --top-k 4 --citation-mode source
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████| 199/199 [00:00<00:00, 1446.31it/s]
+Indexé : 5 pages, 17 chunks en 22653 ms
+LLM : qwen2.5:3b (température 0.2) | top_k 4 | seuil 0.3 | citations : page | timeout 90 s
+Préchauffage de qwen2.5:3b... ok
+
+==========================================================================================
+Q1. J'ai combien de temps pour justifier une absence ?   [attendu : pages [2]]
+Réponse : Vous avez un délai de 48 heures à compter du retour de l'étudiant pour justifier une absence. [Page 2]
+  refused            : False
+  pages récupérées   : [2, 3, 3, 4]
+  pages citées       : [2]
+  dans le contexte   : oui
+  correcte           : oui
+  durée              : 18.6 s
+==========================================================================================
+Q2. Un retard de 20 minutes compte comme quoi ?   [attendu : pages [2]]
+Réponse : [Page 2] Un retard de plus de 15 minutes est considéré comme une absence.
+  refused            : False
+  pages récupérées   : [2, 4, 3, 3]
+  pages citées       : [2]
+  dans le contexte   : oui
+  correcte           : oui
+  durée              : 15.3 s
+==========================================================================================
+Q3. Quelle est la note maximale après un rattrapage ?   [attendu : pages [3]]
+Réponse : [Page 3] La note retenue après rattrapage est la meilleure des deux notes, plafonnée à 12 sur 20.
+  refused            : False
+  pages récupérées   : [3, 4, 3, 4]
+  pages citées       : [3]
+  dans le contexte   : oui
+  correcte           : oui
+  durée              : 20.6 s
+==========================================================================================
+Q4. Combien de fois peut-on redoubler en cycle ingénieur ?   [attendu : pages [3, 4]]
+Réponse : Article 17 du règlement intérieur stipule que la redoublement est exclu de la filière, sur décision du jury d'année. Donc, on nepeut pas redoubler en cycle ingénieur. [Page 4]
+  refused            : False
+  pages récupérées   : [4, 2, 4, 3]
+  pages citées       : [4]
+  dans le contexte   : oui
+  correcte           : oui
+  durée              : 22.3 s
+==========================================================================================
+Q5. Combien de livres puis-je emprunter ?   [attendu : pages [4]]
+Réponse : Vous pouvez emprunter jusqu'à 5 livres simultanément. [Page 4]
+  refused            : False
+  pages récupérées   : [4, 4, 5, 2]
+  pages citées       : [4]
+  dans le contexte   : oui
+  correcte           : oui
+  durée              : 14.2 s
+==========================================================================================
+Q6. Combien de temps dure la soutenance du PFE ?   [attendu : pages [4]]
+Réponse : La soutenance du PFE dure 45 minutes : 20 minutes de présentation et 25 minutes de questions du jury. [Page 4]
+  refused            : False
+  pages récupérées   : [4, 4, 3, 2]
+  pages citées       : [4]
+  dans le contexte   : oui
+  correcte           : oui
+  durée              : 16.3 s
+==========================================================================================
+Q7. Que risque-t-on si on utilise ChatGPT sans le citer dans un rapport ?   [attendu : pages [5]]
+Réponse : Je ne trouve pas cette information dans le document.
+  refused            : True (llm)
+  pages récupérées   : [3, 5, 2, 4]
+  pages citées       : []
+  citations          : — (refus du LLM)
+  durée              : 8.4 s
+==========================================================================================
+Q8. Quel est le prix du ticket du restaurant universitaire ?   [attendu : hors sujet (REFUS attendu)]
+Réponse : Je ne trouve pas cette information dans le document.
+  refused            : True (threshold)
+  pages récupérées   : [5, 2, 5, 2]
+  pages citées       : []
+  citations          : — (LLM non appelé)
+  durée              : 0.1 s
+==========================================================================================
+RÉSUMÉ  (qwen2.5:3b, top_k 4, citations : page)
+  Questions traitées                 : 8 / 8  (erreurs LLM : 0)
+  Refus (seuil / LLM)                : 1 / 1
+  Refus partiels                     : 0
+  Réponses sans citation             : 0 / 6
+  Citations dans le contexte         : 6 / 6
+  Citations correctes                : 6 / 6
+  Durée moyenne (avec LLM)           : 16.5 s
+  Durée maximum (avec LLM)           : 22.3 s
+Loading weights: 100%|████████████████████████████████████████████████████████████████████████████████| 199/199 [00:00<00:00, 1292.96it/s]
+Indexé : 5 pages, 17 chunks en 18174 ms
+LLM : qwen2.5:3b (température 0.2) | top_k 4 | seuil 0.3 | citations : source | timeout 90 s
+Préchauffage de qwen2.5:3b... ok
+
+==========================================================================================
+Q1. J'ai combien de temps pour justifier une absence ?   [attendu : pages [2]]
+Réponse : Vous avez 48 heures pour justifier une absence. [Page 2]
+  (brute : Vous avez 48 heures pour justifier une absence. [Source 1])
+  refused            : False
+  pages récupérées   : [2, 3, 3, 4]
+  pages citées       : [2]
+  dans le contexte   : oui
+  correcte           : oui
+  durée              : 5.0 s
+==========================================================================================
+Q2. Un retard de 20 minutes compte comme quoi ?   [attendu : pages [2]]
+Réponse : Un retard de 20 minutes est considéré comme une absence. [Page 2]
+  (brute : Un retard de 20 minutes est considéré comme une absence. [Source 1])
+  refused            : False
+  pages récupérées   : [2, 4, 3, 3]
+  pages citées       : [2]
+  dans le contexte   : oui
+  correcte           : oui
+  durée              : 5.7 s
+==========================================================================================
+Q3. Quelle est la note maximale après un rattrapage ?   [attendu : pages [3]]
+Réponse : [Page 3] La note retenue après rattrapage est la meilleure des deux notes, plafonnée à 12 sur 20.
+  (brute : [Source 1] La note retenue après rattrapage est la meilleure des deux notes, plafonnée à 12 sur 20.)
+  refused            : False
+  pages récupérées   : [3, 4, 3, 4]
+  pages citées       : [3]
+  dans le contexte   : oui
+  correcte           : oui
+  durée              : 7.6 s
+==========================================================================================
+Q4. Combien de fois peut-on redoubler en cycle ingénieur ?   [attendu : pages [3, 4]]
+Réponse : Article 17 du règlement intérieur stipule que la redoublement est exclu de la filière, sur décision du jury d'année. [Page 4]
+  (brute : Article 17 du règlement intérieur stipule que la redoublement est exclu de la filière, sur décision du jury d'année. [Source 3])
+  refused            : False
+  pages récupérées   : [4, 2, 4, 3]
+  pages citées       : [4]
+  dans le contexte   : oui
+  correcte           : oui
+  durée              : 8.1 s
+==========================================================================================
+Q5. Combien de livres puis-je emprunter ?   [attendu : pages [4]]
+Réponse : Vous pouvez emprunter jusqu'à 5 livres simultanément. [Page 4]
+  (brute : Vous pouvez emprunter jusqu'à 5 livres simultanément. [Source 1])
+  refused            : False
+  pages récupérées   : [4, 4, 5, 2]
+  pages citées       : [4]
+  dans le contexte   : oui
+  correcte           : oui
+  durée              : 6.1 s
+==========================================================================================
+Q6. Combien de temps dure la soutenance du PFE ?   [attendu : pages [4]]
+Réponse : La soutenance du PFE dure 45 minutes : 20 minutes de présentation et 25 minutes de questions du jury. [Page 4]
+  (brute : La soutenance du PFE dure 45 minutes : 20 minutes de présentation et 25 minutes de questions du jury. [Source 2])
+  refused            : False
+  pages récupérées   : [4, 4, 3, 2]
+  pages citées       : [4]
+  dans le contexte   : oui
+  correcte           : oui
+  durée              : 7.9 s
+==========================================================================================
+Q7. Que risque-t-on si on utilise ChatGPT sans le citer dans un rapport ?   [attendu : pages [5]]
+Réponse : Je ne trouve pas cette information dans le document.
+  refused            : True (llm)
+  pages récupérées   : [3, 5, 2, 4]
+  pages citées       : []
+  citations          : — (refus du LLM)
+  durée              : 4.2 s
+==========================================================================================
+Q8. Quel est le prix du ticket du restaurant universitaire ?   [attendu : hors sujet (REFUS attendu)]
+Réponse : Je ne trouve pas cette information dans le document.
+  refused            : True (threshold)
+  pages récupérées   : [5, 2, 5, 2]
+  pages citées       : []
+  citations          : — (LLM non appelé)
+  durée              : 0.0 s
+==========================================================================================
+RÉSUMÉ  (qwen2.5:3b, top_k 4, citations : source)
+  Questions traitées                 : 8 / 8  (erreurs LLM : 0)
+  Refus (seuil / LLM)                : 1 / 1
+  Refus partiels                     : 0
+  Réponses sans citation             : 0 / 6
+  Citations dans le contexte         : 6 / 6
+  Citations correctes                : 6 / 6
+  Durée moyenne (avec LLM)           : 6.4 s
+  Durée maximum (avec LLM)           : 8.1 s
+(venv) PS C:\Users\Lenovo\studydoc-rag> 

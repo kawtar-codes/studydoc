@@ -1,0 +1,39 @@
+# Grille des expériences de recherche (phase 7). Lue par run_retrieval_eval.py.
+#
+# Règles du projet : un seul paramètre varie à la fois ; toutes les mesures
+# se font sur le split `dev` ; le split `test` n'est utilisé qu'à la toute fin.
+
+split: dev
+k_values: [1, 3, 4, 5]   # Recall@K calculé pour chaque K à partir d'UNE recherche top-5
+max_index_time_s: 120    # faisabilité : timeout d'Express sur /index, pour CHAQUE document
+main_k: 4                # k du service : sert aux métriques par document / catégorie
+
+# Nom court (utilisé dans les noms de dossiers et les CSV) -> identifiant Hugging Face.
+models:
+  minilm: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  e5-base: intfloat/multilingual-e5-base
+  bge-m3: BAAI/bge-m3
+
+experiments:
+  1:
+    description: "Modèles d'embedding (chunk 800, overlap 10 %)"
+    models: [minilm, e5-base, bge-m3]
+    chunk_sizes: [800]
+    overlap_pct: [10]
+  2:
+    description: "Chunking avec le meilleur modèle de l'expérience 1"
+    # À remplir À LA MAIN après l'analyse de l'expérience 1 (décision notée
+    # dans experiments_log.md). Le script refuse de lancer tant que c'est A_CHOISIR.
+    models: [e5-base]
+    chunk_sizes: [400, 800, 1200]
+    overlap_pct: [0, 10, 20]
+
+# Expérience 3 (génération), lue par run_generation_eval.py. Voir PLAN_EXP3.md.
+generation:
+  model: e5-base
+  top_k: 4
+  score_threshold: 0.80    # appliqué APRÈS le calcul, pas pendant
+  max_answer_s: 90         # au-delà : échec
+  finalists:               # chunk_size / overlap en %
+    - {chunk_size: 400, overlap_pct: 0}
+    - {chunk_size: 800, overlap_pct: 10}
