@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import Card from '../models/Card.js';
+import CardSet from '../models/CardSet.js';
 import { findOwnCourse } from './courseController.js';
 import { readSourceLink } from '../services/sourceLink.js';
 import { schedule, compareForSession } from '../services/leitner.js';
@@ -43,6 +44,18 @@ function readSides(body, partial) {
   return fields;
 }
 
+// setId: a set of the same course, or null/'' for no set. undefined: unchanged.
+async function readSet(body, userId, courseId) {
+  if (body.setId === undefined) return {};
+  if (body.setId === null || body.setId === '') return { cardSet: null };
+  if (!mongoose.isValidObjectId(body.setId)) {
+    throw httpError(400, 'Identifiant de série invalide.', 'INVALID_ID');
+  }
+  const exists = await CardSet.exists({ _id: body.setId, owner: userId, course: courseId });
+  if (!exists) throw httpError(404, 'Série introuvable dans ce cours.', 'SET_NOT_FOUND');
+  return { cardSet: body.setId };
+}
+
 // Without the review history: the client never needs it in lists
 const LIST_FIELDS = '-reviews';
 
@@ -53,6 +66,12 @@ export async function listCards(req, res) {
   const filter = { owner: req.userId };
   if (req.query.course !== undefined) {
     filter.course = (await findOwnCourse(req.query.course, req.userId))._id;
+  }
+  // ?set=ID: the cards of one set; ?set=none: cards in no set
+  if (req.query.set !== undefined) {
+    if (req.query.set === 'none') filter.cardSet = null;
+    else if (mongoose.isValidObjectId(req.query.set)) filter.cardSet = req.query.set;
+    else throw httpError(400, 'Identifiant de série invalide.', 'INVALID_ID');
   }
   if (req.query.due !== undefined) {
     filter.dueAt = { $lte: readBefore(req.query.before) };
@@ -70,13 +89,16 @@ export async function cardStats(req, res) {
   res.json(await computeCardStats(req.userId, readBefore(req.query.before)));
 }
 
-// POST /api/cards   { courseId, front, back, documentId?, page?, messageId? }
+// POST /api/cards   { courseId, front, back, documentId?, page?, messageId?, setId? }
 export async function createCard(req, res) {
   const body = req.body ?? {};
   const course = await findOwnCourse(body.courseId, req.userId);
   const sides = readSides(body, false);
   const link = await readSourceLink(body, req.userId, course._id);
-  const card = await Card.create({ owner: req.userId, course: course._id, ...sides, ...link });
+  const cardSet = await readSet(body, req.userId, course._id);
+  // A card made from an assistant answer, or written by hand
+  const origin = link.sourceMessage ? 'answer' : 'manual';
+  const card = await Card.create({ owner: req.userId, course: course._id, ...sides, ...link, ...cardSet, origin });
   await card.populate('document', 'originalName');
   res.status(201).json(card);
 }
@@ -86,10 +108,11 @@ export async function getCard(req, res) {
   res.json(await findOwnCard(req.params.id, req.userId));
 }
 
-// PATCH /api/cards/:id   { front?, back? }   (does not touch the schedule)
+// PATCH /api/cards/:id   { front?, back?, setId? }   (does not touch the schedule)
 export async function updateCard(req, res) {
   const card = await findOwnCard(req.params.id, req.userId);
   card.set(readSides(req.body ?? {}, true));
+  card.set(await readSet(req.body ?? {}, req.userId, card.course));
   await card.save();
   res.json(card);
 }

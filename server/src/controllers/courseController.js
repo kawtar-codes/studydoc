@@ -3,6 +3,7 @@ import Course, { COURSE_COLORS, COURSE_ICONS } from '../models/Course.js';
 import Document from '../models/Document.js';
 import Note from '../models/Note.js';
 import Card from '../models/Card.js';
+import CardSet from '../models/CardSet.js';
 import { removeDocument } from '../services/documentRemoval.js';
 import { httpError } from '../utils/httpError.js';
 
@@ -126,6 +127,7 @@ export async function deleteCourse(req, res) {
   }
   await Note.deleteMany({ course: course._id, owner: req.userId });
   await Card.deleteMany({ course: course._id, owner: req.userId });
+  await CardSet.deleteMany({ course: course._id, owner: req.userId });
   await course.deleteOne();
   res.status(204).end();
 }

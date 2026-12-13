@@ -174,7 +174,7 @@ export default function TodayPage() {
               <p className="panel-muted">
                 {dashboard.cards.total > 0
                   ? 'Rien à réviser : toutes vos fiches sont à jour.'
-                  : 'Pas encore de fiches. Dans la vue d’étude, « Créer une fiche » transforme une réponse en fiche de révision.'}
+                  : 'Pas encore de questions. Dans la vue d’étude, « Ajouter au quiz » transforme une réponse en question de révision.'}
               </p>
             )}
           </section>

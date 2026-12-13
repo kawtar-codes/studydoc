@@ -58,8 +58,8 @@ export default function AnswerActions({ message, doc, courseId }) {
       />
       <SaveButton
         icon={<Layers size={15} aria-hidden="true" />}
-        label="Créer une fiche"
-        doneLabel="Fiche créée"
+        label="Ajouter au quiz"
+        doneLabel="Question ajoutée au quiz"
         create={() => createCard(cardFromAnswer(message, doc._id, courseId))}
         link={() => `/courses/${courseId}/revision`}
       />
