@@ -560,3 +560,118 @@ La configuration utilisée par l'application (`config.py`) est **provisoire** ju
 | **Ollama** | Outil qui fait tourner un LLM en local sur le PC |
 | **LangChain** | Bibliothèque Python qui assemble les étapes du pipeline RAG |
 | **Hallucination** | Réponse inventée par le LLM, non fondée sur le document |
+
+---
+
+## 13. Génération à partir d'une conversation (ajout)
+
+> Section ajoutée. Les sections 1 à 12 ne changent pas : `/health`, `/index`, `/ask` et `DELETE /index/{documentId}` gardent exactement le même contrat, et les valeurs par défaut de `config.py` sont inchangées.
+
+Deux routes en plus, pour que l'étudiant transforme sa conversation sur un document en **note de révision** (A) ou en **quiz** (B). Le code est dans `app/rag/generation.py` ; il réutilise `load_index`, `retrieve`, `generate`, `convert_sources_to_pages` et `extract_cited_pages` sans les modifier.
+
+### 13.1 Mêmes règles anti-hallucination que `/ask`
+
+- Le LLM ne reçoit que des **extraits du document** (et, pour la note, la conversation, dont les `[Page X]` sont retirés).
+- Les extraits sont numérotés `[Source N]` ; le **code** convertit en `[Page X]` (`convert_sources_to_pages`).
+- Le code **vérifie** ce qu'il renvoie : pages parmi les extraits donnés au LLM, JSON valide pour le quiz. Une question douteuse est **retirée**, jamais complétée : le service renvoie moins de questions plutôt que d'en inventer.
+- Limites de longueur et de durée propres à la génération, passées au LLM par une copie de la config : `dataclasses.replace(cfg, llm_max_tokens=..., llm_timeout_s=...)`. La config du service n'est jamais modifiée.
+
+### 13.2 `POST /notes/generate` — Note de révision (A)
+
+**Requête** : `application/json`
+```json
+{
+  "documentId": "6650f1c2a9e4b2d3c1f0a123",
+  "conversation": [
+    { "question": "Combien de livres puis-je emprunter ?", "answer": "5 ouvrages pour 15 jours [Page 2].", "pages": [2] },
+    { "question": "Délai pour justifier une absence ?", "answer": "48 heures [Page 1].", "pages": [1] }
+  ],
+  "language": "fr"
+}
+```
+`language` : `"fr"` (par défaut) ou `"en"`. `pages` est facultatif (information, non envoyée au LLM).
+
+**Réponse `200`**
+```json
+{
+  "title": "Règlement : emprunts et absences",
+  "body": "## Bibliothèque\n- 5 ouvrages au maximum, pour 15 jours [Page 2].\n\n## Absences\n- Justifier sous 48 heures [Page 1].",
+  "citedPages": [1, 2],
+  "durationMs": 95000
+}
+```
+`body` est du Markdown (sections `##`, listes). `citedPages` ne contient que des pages d'extraits donnés au LLM. Une citation `[Source N]` sans extrait correspondant est laissée telle quelle dans le texte (comme `/ask`).
+
+**Fonctionnement**
+1. Les échanges vides et les refus (« Je ne trouve pas… ») sont retirés.
+2. Limites : au plus **10 échanges** et **6 000 caractères** (questions + réponses), sinon `CONVERSATION_TOO_LONG`.
+3. Pour chaque question : la même recherche que `/ask` (chunks au-dessus du seuil, au moins le meilleur). On garde au plus **6 extraits**, au moins un par question, dans l'ordre du document.
+4. Le LLM rédige la note (au plus 700 tokens) en citant `[Source N]`.
+
+### 13.3 `POST /quiz/generate` — Questions-réponses (B)
+
+**Requête** : `application/json`
+```json
+{
+  "documentId": "6650f1c2a9e4b2d3c1f0a123",
+  "conversation": [ { "question": "Combien de livres puis-je emprunter ?", "answer": "5 ouvrages [Page 2]." } ],
+  "count": 5,
+  "language": "fr"
+}
+```
+`count` : de 3 à 15 (5 par défaut). `conversation` peut être vide : le quiz porte alors sur tout le document.
+
+**Réponse `200`**
+```json
+{
+  "items": [
+    { "question": "Combien d'ouvrages peut-on emprunter ?", "answer": "Au maximum 5 ouvrages, pour 15 jours.", "pages": [2], "basis": "conversation" },
+    { "question": "Combien de temps dure la soutenance ?", "answer": "45 minutes : 20 de présentation et 25 de questions.", "pages": [3], "basis": "document" }
+  ],
+  "durationMs": 120000
+}
+```
+`items` peut contenir **moins** de `count` questions. `basis` : `"conversation"` si la réponse vient d'un extrait retrouvé pour une question de l'étudiant, `"document"` si elle vient d'un extrait pris ailleurs dans le document.
+
+**Fonctionnement**
+1. Extraits : au plus 8 (et au plus `count + 2`). La moitié vient des questions de la conversation (même recherche que `/ask`), le reste est réparti régulièrement dans tout le document.
+2. Le LLM écrit un tableau JSON `[{"question", "answer", "sources": [N]}]` (au plus `count x 80 + 100` tokens).
+3. Lecture du JSON : le tableau entier, sinon chaque objet `{...}` complet et valide un à un (un objet abîmé est perdu, jamais réparé).
+4. Contrôle de **chaque** question, retirée si :
+   - question ou réponse vide ou trop longue (300 / 600 caractères) ;
+   - `sources` absent, mal formé, ou hors des extraits donnés (1..n) ;
+   - réponse qui contient la phrase de refus ;
+   - `[Source N]` invalide dans le texte ;
+   - un **nombre** de la réponse absent des extraits cités (chiffre inventé ou mauvais extrait) ;
+   - moins de **50 %** des mots pleins de la réponse présents dans les extraits cités (réponse venue de la mémoire du modèle) ;
+   - doublon d'une question déjà gardée.
+5. Si aucune question ne passe : `GENERATION_FAILED`.
+
+### 13.4 Nouveaux codes d'erreur
+
+Même format que la section 6.5 (`{"error": CODE, "message": ...}`).
+
+| Code | HTTP | Quand |
+|---|---|---|
+| `EMPTY_CONVERSATION` | 400 | Note : aucun échange exploitable (vide ou que des refus) |
+| `CONVERSATION_TOO_LONG` | 400 | Plus de 10 échanges, plus de 6 000 caractères, ou une question de plus de 1 000 caractères |
+| `GENERATION_FAILED` | 500 | Refus du modèle, note vide, aucune question vérifiable, ou erreur inattendue |
+| `INDEX_NOT_FOUND` | 404 | Comme `/ask` |
+| `LLM_UNAVAILABLE` | 503 | Comme `/ask` (Ollama arrêté, ou plus de 210 s de génération) |
+
+Une requête mal formée (`count` hors de 3..15, `language` inconnu, champ manquant) renvoie le `422` de FastAPI.
+
+### 13.5 Durées et limites
+
+Sur un PC sans GPU, qwen2.5:3b lit environ 20 tokens/s et écrit environ 7,9 tokens/s : une note ou un quiz prend **plusieurs minutes**. Côté service, un appel au LLM de génération est coupé à **210 s** ; côté Express, ces routes ont leur propre timeout de **240 s** (`RAG_GENERATION_TIMEOUT_MS`), sous la limite de 300 s de `fetch` dans Node.
+
+Les limites (`GenerationLimits` dans `app/rag/generation.py`) sont des valeurs de départ. Elles se mesurent sur la machine cible :
+```bash
+python scripts/generate_cours_bdd.py        # une fois, si le PDF d'évaluation manque
+python scripts/measure_generation.py        # Ollama lancé ; écrit evaluation/results/generation_timings.json
+```
+Le script indexe le PDF dans un dossier temporaire, construit des conversations de 2, 5 et 10 échanges avec le vrai `/ask`, puis mesure une note et deux quiz (5 et 10 questions) pour chacune, sans limite de durée.
+
+### 13.6 Tests
+
+`tests/test_generation.py` (faux LLM, comme `tests/test_pipeline.py`) et `tests/test_generation_api.py` (couche HTTP, comme `tests/test_api.py`). La plupart remplacent aussi l'index par un faux : ils tournent sans le modèle d'embedding. Trois tests utilisent un vrai index FAISS.
