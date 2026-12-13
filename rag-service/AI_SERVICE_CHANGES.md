@@ -97,6 +97,7 @@ Les résultats seront ajoutés ici, et les limites ajustées si besoin.
 - Les tests existants ne sont pas modifiés.
 - 69 nouveaux tests (48 + 21), avec un faux LLM.
 - En local (sans accès au modèle d'embedding) : les 129 tests existants qui n'en ont pas besoin passent, ainsi que 66 des 69 nouveaux. Les 28 tests existants et les 3 nouveaux qui ont besoin du modèle d'embedding tournent dans le CI.
+- CI GitHub (PR 20) : vert pour `rag-service` (tests `test_api`, `test_pipeline`, `test_loader_splitter`, `test_generation`, `test_generation_api`, et construction de l'image Docker), `server` et `client`.
 
 ## Côté application (pour information, hors service IA)
 
