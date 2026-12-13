@@ -29,7 +29,8 @@ function AnswerText({ text, onOpenPage }) {
 
 // One question and its answer. Without `message`, shows the pending answer.
 // `actions`: extra buttons under an answer (save as note, make a card).
-export default function ChatTurn({ question, message, onOpenPage, actions }) {
+// `showSources`: display preference only; the sources stay stored either way.
+export default function ChatTurn({ question, message, onOpenPage, actions, showSources = true }) {
   const pending = !message
 
   return (
@@ -52,7 +53,7 @@ export default function ChatTurn({ question, message, onOpenPage, actions }) {
             <AnswerText text={message.answer} onOpenPage={onOpenPage} />
           </p>
 
-          {message.sources.length > 0 && (
+          {showSources && message.sources.length > 0 && (
             <div className="sources">
               <p className="sources-title">Sources</p>
               <ul className="sources-list">

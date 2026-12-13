@@ -52,9 +52,25 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
+  // Optimistic: the screen changes at once, and goes back if saving fails.
+  // Rejects with the error so the caller can say so.
+  const updatePreferences = useCallback(async (changes) => {
+    let previous
+    setUser((current) => {
+      previous = current?.preferences
+      return current && { ...current, preferences: { ...current.preferences, ...changes } }
+    })
+    try {
+      setUser(await authApi.updatePreferences(changes))
+    } catch (err) {
+      setUser((current) => current && { ...current, preferences: previous })
+      throw err
+    }
+  }, [])
+
   const value = useMemo(
-    () => ({ user, checkError, retryCheck, login, register, logout }),
-    [user, checkError, retryCheck, login, register, logout],
+    () => ({ user, checkError, retryCheck, login, register, logout, updatePreferences }),
+    [user, checkError, retryCheck, login, register, logout, updatePreferences],
   )
   return <AuthContext value={value}>{children}</AuthContext>
 }

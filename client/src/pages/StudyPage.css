@@ -166,3 +166,19 @@
     flex-wrap: wrap;
   }
 }
+
+/* Assistant header: its name and the "Afficher les sources" switch */
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-header-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+}

@@ -3,11 +3,13 @@ import { Link, useParams } from 'react-router'
 import { ArrowLeft } from 'lucide-react'
 import { getDocument } from '../api/documents.js'
 import { askQuestion, listMessages } from '../api/messages.js'
+import { useAuth } from '../auth/useAuth.js'
 import { useCourses } from '../courses/useCourses.js'
 import AnswerActions from '../components/AnswerActions.jsx'
 import ChatTurn from '../components/ChatTurn.jsx'
 import PdfViewer from '../components/PdfViewer.jsx'
 import QuestionForm from '../components/QuestionForm.jsx'
+import SourcesToggle from '../components/SourcesToggle.jsx'
 import { courseStyle } from '../utils/courseColors.js'
 import { formatPages } from '../utils/format.js'
 import './StudyPage.css'
@@ -31,6 +33,8 @@ export default function StudyPage() {
   const { courseId, docId: id } = useParams()
   const { courses } = useCourses()
   const course = courses?.find((c) => c._id === courseId)
+  const { user } = useAuth()
+  const showSources = Boolean(user?.preferences?.showSources)
 
   // null = not loaded yet
   const [doc, setDoc] = useState(null)
@@ -225,7 +229,11 @@ export default function StudyPage() {
           <PdfViewer documentId={doc._id} title={doc.originalName} page={pdfPage} jump={jump} />
         </section>
 
-        <section className="study-chat" aria-label="Questions et réponses">
+        <section className="study-chat" aria-label="Assistant StudyDoc">
+          <div className="chat-header">
+            <h2 className="chat-header-title">Assistant StudyDoc</h2>
+            <SourcesToggle />
+          </div>
           <div className="chat-scroll" ref={logRef}>
             {doc.status === 'error' && (
               <div className="chat-notice chat-notice--error" role="status">
@@ -248,6 +256,7 @@ export default function StudyPage() {
                     question={message.question}
                     message={message}
                     onOpenPage={openPage}
+                    showSources={showSources}
                     actions={
                       // A refusal has nothing worth keeping
                       !message.refused && (
