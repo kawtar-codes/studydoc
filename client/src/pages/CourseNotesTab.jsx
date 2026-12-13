@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router'
-import { Plus } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { createNote, listNotes } from '../api/notes.js'
 import { formatDate } from '../utils/format.js'
 import './CourseNotesTab.css'
@@ -15,6 +15,21 @@ function excerpt(markdown) {
   return plain.length > 180 ? `${plain.slice(0, 179)}…` : plain
 }
 
+const ORIGIN_LABEL = {
+  answer: 'Réponse de l’assistant',
+  conversation: 'Depuis la conversation',
+  ai: 'Générée par l’IA',
+}
+
+const SORTS = {
+  updated: { label: 'Modifiées récemment', compare: (a, b) => b.updatedAt.localeCompare(a.updatedAt) },
+  created: { label: 'Créées récemment', compare: (a, b) => b.createdAt.localeCompare(a.createdAt) },
+  title: { label: 'Titre (A → Z)', compare: (a, b) => a.title.localeCompare(b.title, 'fr') },
+}
+
+// Accents and case do not matter: "reseau" finds "Réseaux"
+const fold = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 export default function CourseNotesTab() {
   const { course } = useOutletContext()
   const navigate = useNavigate()
@@ -22,6 +37,8 @@ export default function CourseNotesTab() {
   const [error, setError] = useState(null)
   const [creating, setCreating] = useState(false)
   const [createError, setCreateError] = useState(null)
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState('updated')
 
   useEffect(() => {
     let cancelled = false
@@ -71,14 +88,25 @@ export default function CourseNotesTab() {
       </div>
     )
   } else {
-    content = (
+    const needle = fold(query.trim())
+    const shown = notes
+      .filter((note) => !needle || fold(`${note.title} ${note.body}`).includes(needle))
+      .sort(SORTS[sort].compare)
+    content = shown.length === 0 ? (
+      <div className="state-box" role="status">
+        <p>Aucune note ne contient « {query.trim()} ».</p>
+      </div>
+    ) : (
       <ul className="note-list">
-        {notes.map((note) => (
+        {shown.map((note) => (
           <li key={note._id}>
             <Link to={`/courses/${course._id}/notes/${note._id}`} className="note-item">
               <span className="note-item-title">{note.title}</span>
               {note.body && <span className="note-item-excerpt">{excerpt(note.body)}</span>}
               <span className="note-item-meta">
+                {ORIGIN_LABEL[note.origin] && (
+                  <span className="note-origin">{ORIGIN_LABEL[note.origin]}</span>
+                )}
                 {note.document && (
                   <>
                     {note.document.originalName}
@@ -107,6 +135,33 @@ export default function CourseNotesTab() {
         <p className="form-error" role="alert">
           {createError}
         </p>
+      )}
+      {notes?.length > 1 && (
+        <div className="notes-filters">
+          <label className="notes-search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              type="search"
+              className="input"
+              placeholder="Rechercher dans les notes"
+              aria-label="Rechercher dans les notes"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <select
+            className="select notes-sort"
+            aria-label="Trier les notes"
+            value={sort}
+            onChange={(event) => setSort(event.target.value)}
+          >
+            {Object.entries(SORTS).map(([key, { label }]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
       )}
       {content}
     </>
