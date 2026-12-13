@@ -102,7 +102,7 @@ test('a note from the conversation keeps the turns it was built from', async () 
 
   assert.equal((await c.post('/notes', { ...base, messageIds: [] })).body.code, 'MESSAGES_REQUIRED');
   assert.equal((await c.post('/notes', { ...base, documentId: undefined, messageIds: [m1._id] })).body.code, 'DOCUMENT_REQUIRED');
-  assert.equal((await c.post('/notes', { ...base, origin: 'ai', messageIds: [m1._id] })).status, 400);
+  assert.equal((await c.post('/notes', { ...base, origin: 'robot', messageIds: [m1._id] })).status, 400);
 
   // A message of another student, or of another document, is refused
   const other = await newUser('Autre');

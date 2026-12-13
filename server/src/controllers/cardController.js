@@ -89,15 +89,18 @@ export async function cardStats(req, res) {
   res.json(await computeCardStats(req.userId, readBefore(req.query.before)));
 }
 
-// POST /api/cards   { courseId, front, back, documentId?, page?, messageId?, setId? }
+// POST /api/cards   { courseId, front, back, documentId?, page?, messageId?, setId?, origin?: 'ai' }
 export async function createCard(req, res) {
   const body = req.body ?? {};
   const course = await findOwnCourse(body.courseId, req.userId);
   const sides = readSides(body, false);
   const link = await readSourceLink(body, req.userId, course._id);
   const cardSet = await readSet(body, req.userId, course._id);
-  // A card made from an assistant answer, or written by hand
-  const origin = link.sourceMessage ? 'answer' : 'manual';
+  // A card made from an assistant answer, written by the AI, or written by hand
+  if (body.origin !== undefined && body.origin !== 'ai') {
+    throw httpError(400, 'Origine de question inconnue.', 'VALIDATION_ERROR');
+  }
+  const origin = body.origin === 'ai' ? 'ai' : link.sourceMessage ? 'answer' : 'manual';
   const card = await Card.create({ owner: req.userId, course: course._id, ...sides, ...link, ...cardSet, origin });
   await card.populate('document', 'originalName');
   res.status(201).json(card);

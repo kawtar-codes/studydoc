@@ -93,3 +93,26 @@ export const askQuestion = ({ documentId, question }) =>
 
 export const deleteIndex = (documentId) =>
   callRag(`/index/${encodeURIComponent(documentId)}`, { method: 'DELETE' });
+
+// Generation from a conversation (note, quiz). On a PC without GPU it takes
+// minutes, not seconds: its own timeout, under Node's 300 s limit.
+const DEFAULT_GENERATION_TIMEOUT_MS = 240_000;
+
+function generationTimeoutMs() {
+  return Number(process.env.RAG_GENERATION_TIMEOUT_MS) || DEFAULT_GENERATION_TIMEOUT_MS;
+}
+
+const postJson = (path, body) =>
+  callRag(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    timeout: generationTimeoutMs(),
+  });
+
+// conversation: [{ question, answer, pages }]
+export const generateNote = ({ documentId, conversation, language = 'fr' }) =>
+  postJson('/notes/generate', { documentId: String(documentId), conversation, language });
+
+export const generateQuiz = ({ documentId, conversation, count, language = 'fr' }) =>
+  postJson('/quiz/generate', { documentId: String(documentId), conversation, count, language });
