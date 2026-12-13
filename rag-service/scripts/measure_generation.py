@@ -11,6 +11,12 @@ Rien n'est écrit dans data/faiss_indexes.
 Usage (Ollama lancé, qwen2.5:3b installé, venv du service activé) :
     python scripts/measure_generation.py [chemin/vers/document.pdf]
     -> tableau dans le terminal + evaluation/results/generation_timings.json
+
+Avec Docker (le conteneur ne contient que app/) :
+    docker compose cp rag-service/scripts rag-service:/app/scripts
+    docker compose cp cours_bdd.pdf rag-service:/tmp/cours_bdd.pdf
+    docker compose exec rag-service python scripts/measure_generation.py /tmp/cours_bdd.pdf
+    docker compose cp rag-service:/tmp/generation_timings.json .
 """
 import json
 import statistics
@@ -114,9 +120,16 @@ def main(pdf: str) -> None:
         "limits_tested": asdict(GenerationLimits()),
         "runs": rows,
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\nRésultats : {OUT}")
+    text = json.dumps(result, ensure_ascii=False, indent=2)
+    out = OUT
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+    except OSError:
+        # Dans le conteneur Docker, /app n'est pas modifiable : on écrit dans /tmp.
+        out = Path(tempfile.gettempdir()) / OUT.name
+        out.write_text(text, encoding="utf-8")
+    print(f"\nRésultats : {out}")
 
 
 if __name__ == "__main__":
