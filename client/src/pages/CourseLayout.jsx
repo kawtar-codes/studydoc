@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router'
+import { FileText, NotebookPen, MessageCircleQuestion } from 'lucide-react'
 import { useCourses } from '../courses/useCourses.js'
 import { courseStyle } from '../utils/courseColors.js'
 import { countdownLabel, formatExamDate } from '../utils/dates.js'
 import CourseDialog from '../components/CourseDialog.jsx'
+import CourseIcon from '../components/CourseIcon.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 import './CourseLayout.css'
 
@@ -47,8 +49,12 @@ export default function CourseLayout() {
 
   const countdown = countdownLabel(course.examDate)
   const docs = course.documentCount
+  const notes = course.noteCount ?? 0
+  const cards = course.cardCount ?? 0
   const meta = [
     `${docs} document${docs > 1 ? 's' : ''}`,
+    `${notes} note${notes > 1 ? 's' : ''}`,
+    `${cards} question${cards > 1 ? 's' : ''}`,
     course.examDate && `Examen ${formatExamDate(course.examDate)}`,
   ]
     .filter(Boolean)
@@ -57,6 +63,7 @@ export default function CourseLayout() {
   return (
     <div className="page course-page" style={courseStyle(course)}>
       <header className="course-header">
+        <CourseIcon icon={course.icon} size="lg" />
         <div className="course-header-main">
           <h1 className="course-title">{course.name}</h1>
           <p className="course-meta">
@@ -76,13 +83,16 @@ export default function CourseLayout() {
 
       <nav className="tabs" aria-label="Sections du cours">
         <NavLink to="." end className="tab">
-          Documents
+          <FileText size={16} aria-hidden="true" />
+          Fichiers
         </NavLink>
         <NavLink to="notes" className="tab">
+          <NotebookPen size={16} aria-hidden="true" />
           Notes
         </NavLink>
         <NavLink to="revision" className="tab">
-          Révision
+          <MessageCircleQuestion size={16} aria-hidden="true" />
+          Quiz / Q&amp;A
         </NavLink>
       </nav>
 

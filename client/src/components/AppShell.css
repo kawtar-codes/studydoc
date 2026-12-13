@@ -89,22 +89,10 @@
 /* A course: its colour as a thin vertical spine on the left */
 .nav-course {
   position: relative;
-  padding-left: calc(var(--space-3) + 8px);
-  justify-content: space-between;
-}
-
-.nav-course::before {
-  content: '';
-  position: absolute;
-  left: var(--space-2);
-  top: 8px;
-  bottom: 8px;
-  width: 4px;
-  border-radius: 2px;
-  background: var(--course);
 }
 
 .nav-course-name {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

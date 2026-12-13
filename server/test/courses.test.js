@@ -35,6 +35,37 @@ test('list is alphabetical with French rules and counts documents', async () => 
   assert.equal(r.body.find((c) => c.name === 'Thermodynamique').documentCount, 1);
 });
 
+test('icon: defaults to book, can be set, unknown icons refused', async () => {
+  assert.equal((await sara.post('/courses', { name: 'X', icon: 'rocket' })).body.code, 'INVALID_ICON');
+  const r = await sara.post('/courses', { name: 'Réseaux', icon: 'network' });
+  assert.equal(r.status, 201);
+  assert.equal(r.body.icon, 'network');
+  const id = r.body._id;
+  assert.equal((await sara.patch(`/courses/${id}`, { icon: 'code' })).body.icon, 'code');
+  assert.equal((await sara.patch(`/courses/${id}`, { icon: 'x' })).body.code, 'INVALID_ICON');
+
+  // A course created before the field existed reads as "book"
+  const Course = (await import('../src/models/Course.js')).default;
+  await Course.collection.updateOne({ _id: new (await import('mongoose')).default.Types.ObjectId(id) }, { $unset: { icon: '' } });
+  const old = (await sara.get(`/courses/${id}`)).body;
+  assert.equal(old.icon, 'book');
+  await sara.del(`/courses/${id}`);
+});
+
+test('courses count their notes and cards too', async () => {
+  const course = (await sara.post('/courses', { name: 'Compteurs' })).body;
+  assert.equal(course.noteCount, 0);
+  assert.equal(course.cardCount, 0);
+  await sara.post('/notes', { courseId: course._id, title: 'N1' });
+  await sara.post('/notes', { courseId: course._id, title: 'N2' });
+  await sara.post('/cards', { courseId: course._id, front: 'Q', back: 'R' });
+  const listed = (await sara.get('/courses')).body.find((c) => c._id === course._id);
+  assert.equal(listed.noteCount, 2);
+  assert.equal(listed.cardCount, 1);
+  assert.equal(listed.documentCount, 0);
+  await sara.del(`/courses/${course._id}`);
+});
+
 test('update changes only the given fields; examDate can be cleared', async () => {
   const id = (await sara.get('/courses')).body[0]._id;
   let r = await sara.patch(`/courses/${id}`, { color: 'plum' });

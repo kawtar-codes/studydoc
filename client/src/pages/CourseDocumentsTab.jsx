@@ -6,6 +6,7 @@ import {
   listDocuments,
   uploadDocument,
 } from '../api/documents.js'
+import CourseAside from '../components/CourseAside.jsx'
 import DocumentRow from '../components/DocumentRow.jsx'
 import { useCourses } from '../courses/useCourses.js'
 import { validatePdf } from '../utils/validatePdf.js'
@@ -13,7 +14,8 @@ import './CourseDocumentsTab.css'
 
 const POLL_MS = 3000
 
-// The "Documents" tab of a course: its PDFs, upload and delete.
+// The "Fichiers" tab of a course: its PDFs (upload, delete), with the
+// course's notes and questions beside them.
 export default function CourseDocumentsTab() {
   const { course } = useOutletContext() // given by CourseLayout
   const { reload: reloadCourses } = useCourses() // refreshes documentCount
@@ -146,50 +148,55 @@ export default function CourseDocumentsTab() {
   }
 
   return (
-    <>
-      <div className="page-header tab-header">
-        <h2 className="section-title">PDF du cours</h2>
-        {documents !== null && (
-          <>
+    <div className="files-layout">
+      <div className="files-main">
+        <div className="page-header tab-header">
+          <h2 className="section-title">
+            Fichiers du cours{documents?.length ? ` (${documents.length})` : ''}
+          </h2>
+          {documents !== null && (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => fileInputRef.current.click()}
+                disabled={pendingName !== null}
+              >
+                <Upload size={16} aria-hidden="true" />
+                Importer un PDF
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/pdf"
+                hidden
+                onChange={handleFileChange}
+              />
+            </>
+          )}
+        </div>
+
+        {uploadError && (
+          <div className="inline-error" role="alert">
+            <span>{uploadError}</span>
             <button
               type="button"
-              className="btn btn-primary"
-              onClick={() => fileInputRef.current.click()}
-              disabled={pendingName !== null}
+              aria-label="Fermer ce message"
+              onClick={() => setUploadError(null)}
             >
-              <Upload size={16} aria-hidden="true" />
-              Importer un PDF
+              Fermer
             </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/pdf"
-              hidden
-              onChange={handleFileChange}
-            />
-          </>
+          </div>
         )}
+        {pendingName && (
+          <div className="pending-row" role="status">
+            Envoi de {pendingName}…
+          </div>
+        )}
+
+        {content}
       </div>
-
-      {uploadError && (
-        <div className="inline-error" role="alert">
-          <span>{uploadError}</span>
-          <button
-            type="button"
-            aria-label="Fermer ce message"
-            onClick={() => setUploadError(null)}
-          >
-            Fermer
-          </button>
-        </div>
-      )}
-      {pendingName && (
-        <div className="pending-row" role="status">
-          Envoi de {pendingName}…
-        </div>
-      )}
-
-      {content}
-    </>
+      <CourseAside course={course} />
+    </div>
   )
 }

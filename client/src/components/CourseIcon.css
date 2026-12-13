@@ -1,0 +1,26 @@
+.course-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--course, var(--color-primary));
+  background: color-mix(in srgb, var(--course, var(--color-primary)) 10%, var(--color-surface));
+  border-radius: var(--radius);
+}
+
+.course-icon--sm {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+}
+
+.course-icon--md {
+  width: 40px;
+  height: 40px;
+}
+
+.course-icon--lg {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+}
